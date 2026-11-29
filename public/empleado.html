@@ -60,7 +60,7 @@
             <div class="modal-content" style="border-radius: 15px; background-color: var(--card-bg); color: var(--text-color);">
                 <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
                     <h5 class="modal-title fw-bold">Mi Perfil y Ajustes</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(0); opacity: 0.8;"></button>
                 </div>
                 <div class="modal-body text-center">
                     <img id="fotoPerfilModal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-pic">
@@ -105,9 +105,11 @@
         document.getElementById('perfil-telefono').value = usuario.Telefono || '';
         document.getElementById('perfil-correo').value = usuario.CorreoGoogle;
         
-        if (usuario.FotoPerfil) {
-            document.getElementById('fotoPrincipal').src = usuario.FotoPerfil;
-            document.getElementById('fotoPerfilModal').src = usuario.FotoPerfil;
+            if (usuario.FotoPerfil && usuario.FotoPerfil !== "null" && usuario.FotoPerfil.trim() !== "") {
+            // Agregamos la fecha actual al final para forzar al navegador a descargar la foto nueva
+            const urlFoto = usuario.FotoPerfil + "?t=" + new Date().getTime(); 
+            document.getElementById('fotoPrincipal').src = urlFoto;
+            document.getElementById('fotoPerfilModal').src = usuario.FotoPerfil; // En el modal dejamos la original
         }
 
         if (localStorage.getItem('tema') === 'dark') {

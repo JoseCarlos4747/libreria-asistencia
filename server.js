@@ -2,42 +2,74 @@ const express = require('express');
 const sql = require('mssql');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
+const path = require('path');
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
+// SERVIR ARCHIVOS DE LA CARPETA PUBLIC (login.html, empleado.html, admin.html, etc.)
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Ruta raíz redirige directo a login.html
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
+
 const config = {
     server: 'LibreriaUniDB.mssql.somee.com',
     database: 'LibreriaUniDB',
     user: 'JosS_47_SQLLogin_1',
-    password: 'Libreria2026!', // <-- TU CONTRASEÑA
+    password: 'Libreria2026!',
     options: { encrypt: false, trustServerCertificate: true }
 };
 
+// 1. REGISTRO (Con auto-asignación de Administradora para correos autorizados)
 app.post('/api/registro', async (req, res) => {
     const { nombre, dni, correo, password, telefono, sucursalID, rol } = req.body;
     try {
         const pool = await sql.connect(config);
+        const correoLimpio = correo.trim().toLowerCase();
         
         // Validar si el correo ya existe
-        const check = await pool.request().input('correo', sql.NVarChar, correo).query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
-        if (check.recordset.length > 0) return res.status(400).json({ ok: false, error: 'Este correo ya está registrado.' });
+        const check = await pool.request()
+            .input('correo', sql.NVarChar, correoLimpio)
+            .query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
+        if (check.recordset.length > 0) {
+            return res.status(400).json({ ok: false, error: 'Este correo ya está registrado.' });
+        }
 
-        // ENCRIPTAR LA CONTRASEÑA
+        // Correos que obtienen rol Administradora automáticamente al registrarse
+        const correosAdmin = [
+            'libreriauni888@gmail.com',
+            '70998210@continental.edu.pe'
+        ];
+        const esAdmin = correosAdmin.includes(correoLimpio);
+        const rolFinal = esAdmin ? 'Administradora' : (rol || 'Empleado');
+        const sucursalFinal = esAdmin ? null : (sucursalID ? parseInt(sucursalID) : null);
+
+        // Encriptar contraseña
         const salt = await bcrypt.genSalt(10);
         const passwordEncriptada = await bcrypt.hash(password, salt);
 
         await pool.request()
-            .input('nombre', sql.NVarChar, nombre).input('dni', sql.VarChar, dni).input('correo', sql.NVarChar, correo)
-            .input('password', sql.NVarChar, passwordEncriptada) // <-- Guardamos la encriptada
+            .input('nombre', sql.NVarChar, nombre)
+            .input('dni', sql.VarChar, dni)
+            .input('correo', sql.NVarChar, correoLimpio)
+            .input('password', sql.NVarChar, passwordEncriptada)
             .input('telefono', sql.VarChar, telefono)
-            .input('rol', sql.NVarChar, rol || 'Empleado').input('sucursalID', sql.Int, sucursalID ? parseInt(sucursalID) : null)
-            .query(`INSERT INTO Usuarios (NombreCompleto, DNI, CorreoGoogle, Password, Telefono, Rol, SucursalID) VALUES (@nombre, @dni, @correo, @password, @telefono, @rol, @sucursalID)`);
+            .input('rol', sql.NVarChar, rolFinal)
+            .input('sucursalID', sql.Int, sucursalFinal)
+            .query(`
+                INSERT INTO Usuarios (NombreCompleto, DNI, CorreoGoogle, Password, Telefono, Rol, SucursalID) 
+                VALUES (@nombre, @dni, @correo, @password, @telefono, @rol, @sucursalID)
+            `);
             
-        res.json({ ok: true, mensaje: 'Cuenta creada exitosamente.' });
-    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+        res.json({ ok: true, mensaje: `Cuenta creada exitosamente como ${rolFinal}.` });
+    } catch (err) { 
+        res.status(500).json({ ok: false, error: err.message }); 
+    }
 });
 
 // 2. LOGIN (Validando contraseña encriptada y bloqueo por intentos)
@@ -46,8 +78,9 @@ app.post('/api/login', async (req, res) => {
     try {
         const pool = await sql.connect(config);
         
-        // Buscamos al usuario por correo
-        const result = await pool.request().input('correo', sql.NVarChar, correo).query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
+        const result = await pool.request()
+            .input('correo', sql.NVarChar, correo.trim().toLowerCase())
+            .query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
         
         if (result.recordset.length === 0) {
             return res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos' });
@@ -55,27 +88,25 @@ app.post('/api/login', async (req, res) => {
 
         const usuario = result.recordset[0];
 
-        // Lógica de bloqueo (si supera 3 intentos, se bloquea por 15 min)
         if (usuario.BloqueadoHasta && new Date(usuario.BloqueadoHasta) > new Date()) {
             const minutosRestantes = Math.ceil((new Date(usuario.BloqueadoHasta) - new Date()) / 60000);
             return res.status(403).json({ ok: false, error: `Cuenta bloqueada por seguridad. Intente en ${minutosRestantes} minutos.` });
         }
 
-        // Comparar contraseña ingresada con la encriptada en la BD
         const passwordValida = await bcrypt.compare(password, usuario.Password);
 
         if (passwordValida) {
-            // Resetear intentos fallidos si entró bien
-            await pool.request().input('id', sql.Int, usuario.UsuarioID).query('UPDATE Usuarios SET IntentosFallidos = 0, BloqueadoHasta = NULL WHERE UsuarioID = @id');
+            await pool.request()
+                .input('id', sql.Int, usuario.UsuarioID)
+                .query('UPDATE Usuarios SET IntentosFallidos = 0, BloqueadoHasta = NULL WHERE UsuarioID = @id');
             
-            delete usuario.Password; // No enviamos la contraseña al frontend por seguridad
+            delete usuario.Password;
             res.json({ ok: true, usuario });
         } else {
-            // Sumar intento fallido
             const intentos = (usuario.IntentosFallidos || 0) + 1;
             let bloqueo = null;
             if (intentos >= 3) {
-                bloqueo = new Date(new Date().getTime() + 15 * 60000); // Bloquear 15 minutos
+                bloqueo = new Date(new Date().getTime() + 15 * 60000);
             }
             
             await pool.request()
@@ -89,16 +120,20 @@ app.post('/api/login', async (req, res) => {
             }
             res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos' });
         }
-    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+    } catch (err) { 
+        res.status(500).json({ ok: false, error: err.message }); 
+    }
 });
 
-// 3. CAMBIAR CONTRASEÑA (Validando la antigua encriptada)
+// 3. CAMBIAR CONTRASEÑA
 app.post('/api/cambiar-password', async (req, res) => {
     const { correo, passwordActual, passwordNueva } = req.body;
     try {
         const pool = await sql.connect(config);
         
-        const result = await pool.request().input('correo', sql.NVarChar, correo).query('SELECT Password FROM Usuarios WHERE CorreoGoogle = @correo');
+        const result = await pool.request()
+            .input('correo', sql.NVarChar, correo)
+            .query('SELECT Password FROM Usuarios WHERE CorreoGoogle = @correo');
         if (result.recordset.length === 0) return res.status(404).json({ ok: false, error: 'Usuario no encontrado.' });
 
         const passwordValida = await bcrypt.compare(passwordActual, result.recordset[0].Password);
@@ -107,43 +142,43 @@ app.post('/api/cambiar-password', async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const passwordNuevaEncriptada = await bcrypt.hash(passwordNueva, salt);
 
-        await pool.request().input('correo', sql.NVarChar, correo).input('nueva', sql.NVarChar, passwordNuevaEncriptada).query('UPDATE Usuarios SET Password = @nueva WHERE CorreoGoogle = @correo');
+        await pool.request()
+            .input('correo', sql.NVarChar, correo)
+            .input('nueva', sql.NVarChar, passwordNuevaEncriptada)
+            .query('UPDATE Usuarios SET Password = @nueva WHERE CorreoGoogle = @correo');
         
         res.json({ ok: true, mensaje: 'Contraseña actualizada correctamente.' });
-    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+    } catch (err) { 
+        res.status(500).json({ ok: false, error: err.message }); 
+    }
 });
 
-// ENTRADA CON VALIDACIÓN DE QR Y GPS
+// 4. ENTRADA CON VALIDACIÓN DE QR Y GPS
 app.post('/api/entrada', async (req, res) => {
     const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
     try {
         const pool = await sql.connect(config);
         
-        // 1. Obtener datos de la sucursal (QR y Coordenadas)
         const sucInfo = await pool.request()
             .input('sucID', sql.Int, sucursalID)
             .query('SELECT CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
 
-        // 2. Validar Código QR
         if (sucInfo.recordset.length > 0 && sucInfo.recordset[0].CodigoQR && sucInfo.recordset[0].CodigoQR !== codigoQR) {
             return res.status(400).json({ ok: false, error: 'El QR no pertenece a tu tienda.' });
         }
 
-        // 3. Validar Ubicación GPS
         if (lat && lon) {
             const tLat = sucInfo.recordset[0].Latitud;
             const tLon = sucInfo.recordset[0].Longitud;
             const distancia = calcularDistancia(lat, lon, tLat, tLon);
             
-            // Si está a más de 50 metros, rechazamos
             if (distancia > 50) {
                 return res.status(400).json({ ok: false, error: `Estás muy lejos de la tienda (${Math.round(distancia)}m). Acércate para marcar.` });
             }
         } else {
-             return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
+            return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
         }
 
-        // 4. Calcular Hora y Estado
         const userResult = await pool.request()
             .input('id', sql.Int, usuarioID)
             .query("SELECT CONVERT(varchar, HoraEntrada, 108) AS HoraEntrada FROM Usuarios WHERE UsuarioID = @id");
@@ -176,7 +211,6 @@ app.post('/api/entrada', async (req, res) => {
         horaServidor = String(horaServidor);
         const estadoEntrada = horaServidor > horaLimiteStr ? 'Tardanza' : 'Puntual';
 
-        // 5. Insertar en la base de datos
         await pool.request()
             .input('usuarioID', sql.Int, usuarioID)
             .input('sucursalID', sql.Int, sucursalID)
@@ -193,40 +227,41 @@ app.post('/api/entrada', async (req, res) => {
     }
 });
 
-// SALIDA CON VALIDACIÓN DE QR Y GPS
+// 5. SALIDA CON VALIDACIÓN DE QR Y GPS
 app.post('/api/salida', async (req, res) => {
     const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
     try {
         const pool = await sql.connect(config);
         
-        // 1. Validar el Código QR
-        const sucInfo = await pool.request().input('sucID', sql.Int, sucursalID).query('SELECT CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
+        const sucInfo = await pool.request()
+            .input('sucID', sql.Int, sucursalID)
+            .query('SELECT CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
         if (sucInfo.recordset.length > 0 && sucInfo.recordset[0].CodigoQR && sucInfo.recordset[0].CodigoQR !== codigoQR) {
             return res.status(400).json({ ok: false, error: 'El QR no pertenece a tu tienda.' });
         }
 
-        // 2. Validar Ubicación GPS (Si el celular envía lat y lon)
         if (lat && lon) {
             const tLat = sucInfo.recordset[0].Latitud;
             const tLon = sucInfo.recordset[0].Longitud;
             const distancia = calcularDistancia(lat, lon, tLat, tLon);
             
-            // Si está a más de 50 metros, rechazamos
             if (distancia > 50) {
                 return res.status(400).json({ ok: false, error: `Estás muy lejos de la tienda (${Math.round(distancia)}m). Acércate para marcar.` });
             }
         } else {
-             return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
+            return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
         }
 
-        // 3. Registrar la salida
-        const userResult = await pool.request().input('id', sql.Int, usuarioID).query("SELECT CONVERT(varchar, HoraSalida, 108) AS HoraSalida FROM Usuarios WHERE UsuarioID = @id");
+        const userResult = await pool.request()
+            .input('id', sql.Int, usuarioID)
+            .query("SELECT CONVERT(varchar, HoraSalida, 108) AS HoraSalida FROM Usuarios WHERE UsuarioID = @id");
         const horarioOficial = userResult.recordset[0].HoraSalida;
         
         let horaServidor;
         if (modoDemo) {
             const [h, m] = horarioOficial.split(':');
-            const horaSimulada = new Date(); horaSimulada.setHours(parseInt(h) + 1, 15, 0);
+            const horaSimulada = new Date(); 
+            horaSimulada.setHours(parseInt(h) + 1, 15, 0);
             horaServidor = horaSimulada.toTimeString().split(' ')[0];
         } else {
             const timeResult = await pool.request().query("SELECT FORMAT(GETDATE(), 'HH:mm:ss') as HoraActual"); 
@@ -236,16 +271,21 @@ app.post('/api/salida', async (req, res) => {
         const estado = horaServidor < horarioOficial ? 'Anticipada' : 'Normal';
 
         const result = await pool.request()
-            .input('u', sql.Int, usuarioID).input('h', sql.VarChar, horaServidor).input('e', sql.NVarChar, estado)
+            .input('u', sql.Int, usuarioID)
+            .input('h', sql.VarChar, horaServidor)
+            .input('e', sql.NVarChar, estado)
             .query(`UPDATE Asistencias SET HoraSalida = CAST(@h AS TIME), EstadoSalida = @e WHERE UsuarioID = @u AND Fecha = CAST(GETDATE() AS DATE) AND HoraSalida IS NULL`);
 
         if (result.rowsAffected[0] > 0) res.json({ ok: true, mensaje: 'Salida registrada', hora: horaServidor, estado });
         else res.status(400).json({ ok: false, error: 'No hay entrada hoy o ya marcaste salida.' });
-    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+    } catch (err) { 
+        res.status(500).json({ ok: false, error: err.message }); 
+    }
 });
 
+// 6. PANEL ADMINISTRADORA CON FILTRO DE FECHA
 app.get('/api/panel', async (req, res) => {
-    const { fecha } = req.query; // Recibe la fecha elegida (ej. '2026-11-29')
+    const { fecha } = req.query;
     try {
         const pool = await sql.connect(config);
         const request = pool.request();
@@ -274,9 +314,8 @@ app.get('/api/panel', async (req, res) => {
     }
 });
 
-// Función para calcular distancia en metros entre dos coordenadas
 function calcularDistancia(lat1, lon1, lat2, lon2) {
-    const R = 6371e3; // Radio de la Tierra en metros
+    const R = 6371e3;
     const rad = Math.PI / 180;
     const dLat = (lat2 - lat1) * rad;
     const dLon = (lon2 - lon1) * rad;
@@ -284,10 +323,10 @@ function calcularDistancia(lat1, lon1, lat2, lon2) {
               Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
               Math.sin(dLon / 2) * Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; // Devuelve la distancia en metros
+    return R * c;
 }
 
-// RUTA PARA ACTUALIZAR PERFIL (Foto, Nombre, Teléfono)
+// 7. ACTUALIZAR PERFIL (Foto, Nombre, Teléfono)
 app.post('/api/actualizar-perfil', async (req, res) => {
     const { usuarioID, nombre, telefono, foto } = req.body;
     try {
@@ -316,7 +355,7 @@ app.post('/api/actualizar-perfil', async (req, res) => {
     }
 });
 
-// RUTA PARA EL RANKING DE PUNTUALIDAD
+// 8. RANKING DE PUNTUALIDAD
 app.get('/api/ranking', async (req, res) => {
     try {
         const pool = await sql.connect(config);
@@ -330,7 +369,9 @@ app.get('/api/ranking', async (req, res) => {
             ORDER BY Puntuales DESC
         `);
         res.json({ ok: true, data: result.recordset });
-    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+    } catch (err) { 
+        res.status(500).json({ ok: false, error: err.message }); 
+    }
 });
 
 const port = process.env.PORT || 3000;

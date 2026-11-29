@@ -18,15 +18,21 @@
         .btn-entrada { background-color: #0d3b66; color: #ffffff; border: 2px solid #0d3b66; padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
         .btn-entrada:hover { background-color: #092a4a; color: #d4af37; }
         .btn-salida { background-color: transparent; color: var(--text-color); border: 2px solid var(--border-color); padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
-        .btn-salida:hover { background-color: rgba(0,0,0,0.05); }
-        [data-theme="dark"] .btn-salida:hover { background-color: rgba(255,255,255,0.1); }
-
+        
         .btn-config { color: #d4af37; border: 1px solid #d4af37; background: transparent; }
         .btn-config:hover { background: #d4af37; color: #0d3b66; }
         
         .profile-pic { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #d4af37; margin-bottom: 15px; }
         .ranking-item { border-bottom: 1px solid rgba(0,0,0,0.1); padding: 10px 0; }
         [data-theme="dark"] .ranking-item { border-bottom: 1px solid rgba(255,255,255,0.1); }
+
+        /* Botón de cerrar (X) dinámico */
+        .btn-close-custom {
+            filter: invert(0); /* Modo claro: X negra */
+        }
+        [data-theme="dark"] .btn-close-custom {
+            filter: invert(1); /* Modo oscuro: X blanca */
+        }
     </style>
 </head>
 <body>
@@ -38,6 +44,7 @@
     </nav>
 
     <div class="container text-center">
+        <!-- Foto Principal -->
         <img id="fotoPrincipal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="rounded-circle mb-2" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #d4af37;">
         <h4 id="nombreUsuario" class="mb-4 fw-bold">Cargando...</h4>
         
@@ -55,12 +62,14 @@
         <button onclick="logout()" class="btn btn-outline-secondary mt-4 btn-sm" style="border-radius: 20px;">Cerrar Sesión</button>
     </div>
 
+    <!-- MODAL DE CONFIGURACIÓN -->
     <div class="modal fade" id="modalConfig" tabindex="-1">
         <div class="modal-dialog modal-dialog-scrollable">
             <div class="modal-content" style="border-radius: 15px; background-color: var(--card-bg); color: var(--text-color);">
                 <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
                     <h5 class="modal-title fw-bold">Mi Perfil y Ajustes</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(0); opacity: 0.8;"></button>
+                    <!-- LA X DINÁMICA -->
+                    <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close" style="opacity: 1;"></button>
                 </div>
                 <div class="modal-body text-center">
                     <img id="fotoPerfilModal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-pic">
@@ -94,6 +103,18 @@
         </div>
     </div>
 
+    <!-- VENTANITA EMERGENTE (TOAST) -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastExito" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    ¡Cambios guardados correctamente!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script>
@@ -105,45 +126,35 @@
         document.getElementById('perfil-telefono').value = usuario.Telefono || '';
         document.getElementById('perfil-correo').value = usuario.CorreoGoogle;
         
-            if (usuario.FotoPerfil && usuario.FotoPerfil !== "null" && usuario.FotoPerfil.trim() !== "") {
-            // Agregamos la fecha actual al final para forzar al navegador a descargar la foto nueva
-            const urlFoto = usuario.FotoPerfil + "?t=" + new Date().getTime(); 
-            document.getElementById('fotoPrincipal').src = urlFoto;
-            document.getElementById('fotoPerfilModal').src = usuario.FotoPerfil; // En el modal dejamos la original
+        // SOLUCIÓN A LA FOTO: Forzar recarga
+        function actualizarFotoUI(base64) {
+            if (base64 && base64 !== "null" && base64.trim() !== "") {
+                document.getElementById('fotoPrincipal').src = base64;
+                document.getElementById('fotoPerfilModal').src = base64;
+            }
         }
+        actualizarFotoUI(usuario.FotoPerfil);
 
+        // TEMA
         if (localStorage.getItem('tema') === 'dark') {
             document.body.setAttribute('data-theme', 'dark');
             document.getElementById('switchTema').checked = true;
         }
-
         function cambiarTema() {
             const isDark = document.getElementById('switchTema').checked;
-            if (isDark) {
-                document.body.setAttribute('data-theme', 'dark');
-                localStorage.setItem('tema', 'dark');
-            } else {
-                document.body.removeAttribute('data-theme');
-                localStorage.setItem('tema', 'light');
-            }
+            if (isDark) { document.body.setAttribute('data-theme', 'dark'); localStorage.setItem('tema', 'dark'); }
+            else { document.body.removeAttribute('data-theme'); localStorage.setItem('tema', 'light'); }
         }
 
+        // CÁMARA
         let qrScanner = null;
         let tipoRegistro = '';
-
-        function abrirConfig() {
-            cargarRanking();
-            new bootstrap.Modal(document.getElementById('modalConfig')).show();
-        }
-
+        function abrirConfig() { cargarRanking(); new bootstrap.Modal(document.getElementById('modalConfig')).show(); }
         function abrirEscaner(tipo) {
             tipoRegistro = tipo;
             document.getElementById('reader').style.display = 'block';
             if (!qrScanner) qrScanner = new Html5Qrcode("reader");
-
-            qrScanner.start(
-                { facingMode: "environment" }, 
-                { fps: 10, qrbox: { width: 250, height: 250 } },
+            qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
                 (decodedText) => {
                     qrScanner.stop().then(() => {
                         document.getElementById('reader').style.display = 'none';
@@ -161,22 +172,18 @@
                     body: JSON.stringify({ usuarioID: usuario.UsuarioID, sucursalID: usuario.SucursalID, codigoQR: qrLeido, lat: position.coords.latitude, lon: position.coords.longitude, modoDemo: true })
                 });
                 const data = await res.json();
-                if(data.ok) {
-                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
-                } else {
-                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
-                }
-            }, (error) => {
-                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS.</div>`;
-            }, { enableHighAccuracy: true });
+                if(data.ok) { document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`; }
+                else { document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`; }
+            }, (error) => { document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS.</div>`; }, { enableHighAccuracy: true });
         }
 
+        // PERFIL Y FOTO
         function subirFoto(event) {
             const file = event.target.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    document.getElementById('fotoPerfilModal').src = e.target.result;
+                    actualizarFotoUI(e.target.result); // Actualiza la vista previa al instante
                 };
                 reader.readAsDataURL(file);
             }
@@ -193,12 +200,18 @@
             });
             const data = await res.json();
             if(data.ok) {
-                alert("Perfil actualizado correctamente.");
+                // Actualizamos el localStorage
                 usuario.NombreCompleto = nombre;
                 usuario.Telefono = telefono;
                 usuario.FotoPerfil = fotoSrc;
                 localStorage.setItem('usuario', JSON.stringify(usuario));
-                window.location.reload();
+                
+                // Mostrar la ventanita emergente en lugar del alert feo
+                const toast = new bootstrap.Toast(document.getElementById('toastExito'));
+                toast.show();
+                
+                // Refrescamos el nombre arriba por si lo cambió
+                document.getElementById('nombreUsuario').innerText = `Hola, ${nombre}`;
             } else { alert("Error: " + data.error); }
         }
 
@@ -207,16 +220,10 @@
             if (!actual) return;
             const nueva = prompt("Ingresa tu NUEVA contraseña:");
             if (!nueva) return;
-
-            const res = await fetch('/api/cambiar-password', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ correo: usuario.CorreoGoogle, passwordActual: actual, passwordNueva: nueva })
-            });
+            const res = await fetch('/api/cambiar-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ correo: usuario.CorreoGoogle, passwordActual: actual, passwordNueva: nueva }) });
             const data = await res.json();
-            if (data.ok) {
-                alert("Contraseña actualizada. Inicia sesión de nuevo.");
-                localStorage.removeItem('usuario'); window.location.href = 'login.html';
-            } else { alert("Error: " + data.error); }
+            if (data.ok) { alert("Contraseña actualizada. Inicia sesión de nuevo."); localStorage.removeItem('usuario'); window.location.href = 'login.html'; }
+            else { alert("Error: " + data.error); }
         }
 
         async function cargarRanking() {
@@ -224,15 +231,9 @@
             const data = await res.json();
             const lista = document.getElementById('listaRanking');
             lista.innerHTML = '';
-            
             data.data.forEach((user, index) => {
                 let medalla = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🎖️';
-                lista.innerHTML += `
-                    <div class="ranking-item d-flex justify-content-between align-items-center">
-                        <div><span class="me-2">${medalla}</span> ${user.NombreCompleto}</div>
-                        <span class="badge bg-success">${user.Puntuales} Puntuales</span>
-                    </div>
-                `;
+                lista.innerHTML += `<div class="ranking-item d-flex justify-content-between align-items-center"><div><span class="me-2">${medalla}</span> ${user.NombreCompleto}</div><span class="badge bg-success">${user.Puntuales} Puntuales</span></div>`;
             });
         }
 

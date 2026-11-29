@@ -6,7 +6,7 @@
     <title>Librería Uni - Acceso</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        /* Fondo Azul Elegante */
+        /* Fondo Azul */
         body { 
             background-color: #0d3b66; 
             min-height: 100vh; 
@@ -34,8 +34,8 @@
         }
         .logo-circle svg { width: 45px; height: 45px; fill: #0d3b66; }
         
-        /* Títulos y Textos */
-        .titulo-dorado { color: #0d3b66; font-weight: 800; letter-spacing: 1px; }
+        /* Títulos */
+        .titulo { color: #0d3b66; font-weight: 800; letter-spacing: 1px; }
         
         /* Inputs */
         .form-control { 
@@ -72,12 +72,11 @@
         <div class="card card-custom mx-auto" style="max-width: 420px;">
             <div class="card-body p-4 p-md-5">
                 
-                <!-- LOGO SVG DORADO -->
                 <div class="logo-circle">
                     <svg viewBox="0 0 24 24"><path d="M21 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM7 18V6h12v12H7z"/><path d="M3 6H2v14a2 2 0 0 0 2 2h14v-1H4a1 1 0 0 1-1-1V6z"/></svg>
                 </div>
                 
-                <h2 class="text-center titulo-dorado mb-1">Librería Uni</h2>
+                <h2 class="text-center titulo mb-1">Librería Uni</h2>
                 <p class="text-center small text-muted mb-4">Sistema de Asistencia</p>
 
                 <ul class="nav nav-tabs justify-content-center mb-4">
@@ -86,7 +85,6 @@
                 </ul>
 
                 <div class="tab-content">
-                    <!-- LOGIN -->
                     <div class="tab-pane fade show active" id="login">
                         <input type="email" id="login-correo" class="form-control mb-3" placeholder="Correo Electrónico">
                         <input type="password" id="login-password" class="form-control mb-4" placeholder="Contraseña">
@@ -94,7 +92,6 @@
                         <div id="login-error" class="text-danger small mt-2 text-center"></div>
                     </div>
 
-                    <!-- REGISTRO -->
                     <div class="tab-pane fade" id="registro">
                         <input type="text" id="reg-nombre" class="form-control mb-2" placeholder="Nombre Completo">
                         <input type="text" id="reg-dni" class="form-control mb-2" placeholder="DNI" maxlength="8">
@@ -120,6 +117,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // ... (Misma lógica de login y registro de antes, no cambia) ...
         async function login() {
             const correo = document.getElementById('login-correo').value;
             const password = document.getElementById('login-password').value;

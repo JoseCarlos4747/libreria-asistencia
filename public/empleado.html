@@ -91,17 +91,38 @@
         }
 
         async function procesarAsistencia(tipo, qrLeido) {
-            const res = await fetch(`/api/${tipo}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ usuarioID: usuario.UsuarioID, sucursalID: usuario.SucursalID, codigoQR: qrLeido, modoDemo: true })
-            });
-            const data = await res.json();
-            if(data.ok) {
-                document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
-            } else {
-                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info">Obteniendo GPS...</div>`;
+            
+            if (!navigator.geolocation) {
+                return document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Celular sin GPS.</div>`;
             }
+
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                const res = await fetch(`/api/${tipo}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        usuarioID: usuario.UsuarioID, 
+                        sucursalID: usuario.SucursalID, 
+                        codigoQR: qrLeido, 
+                        lat: lat, 
+                        lon: lon,
+                        modoDemo: true 
+                    })
+                });
+                const data = await res.json();
+                
+                if(data.ok) {
+                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
+                } else {
+                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                }
+            }, (error) => {
+                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS para marcar.</div>`;
+            }, { enableHighAccuracy: true });
         }
 
         async function cambiarPassword() {

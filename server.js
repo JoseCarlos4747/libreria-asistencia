@@ -113,63 +113,113 @@ app.post('/api/cambiar-password', async (req, res) => {
     } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
 });
 
-// ENTRADA CON VALIDACIÓN DE QR
+// ENTRADA CON VALIDACIÓN DE QR Y GPS
 app.post('/api/entrada', async (req, res) => {
-    const { usuarioID, sucursalID, modoDemo, codigoQR } = req.body;
+    const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
     try {
         const pool = await sql.connect(config);
         
-        // Validar QR
-            if (sucursalInfo.recordset.length > 0) {
-            const qrOficial = sucursalInfo.recordset[0].CodigoQR;
-            if (qrOficial && codigoQR.trim() !== qrOficial.trim()) { // Usamos .trim() por si hay espacios
-                return res.status(400).json({ 
-                    ok: false, 
-                    error: `Fallo. Cámara leyó: "${codigoQR}" | BD espera: "${qrOficial}"` 
-                });
-            }
+        // 1. Obtener datos de la sucursal (QR y Coordenadas)
+        const sucInfo = await pool.request()
+            .input('sucID', sql.Int, sucursalID)
+            .query('SELECT CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
+
+        // 2. Validar Código QR
+        if (sucInfo.recordset.length > 0 && sucInfo.recordset[0].CodigoQR && sucInfo.recordset[0].CodigoQR !== codigoQR) {
+            return res.status(400).json({ ok: false, error: 'El QR no pertenece a tu tienda.' });
         }
 
-        const userResult = await pool.request().input('id', sql.Int, usuarioID).query("SELECT CONVERT(varchar, HoraEntrada, 108) AS HoraEntrada FROM Usuarios WHERE UsuarioID = @id");
+        // 3. Validar Ubicación GPS
+        if (lat && lon) {
+            const tLat = sucInfo.recordset[0].Latitud;
+            const tLon = sucInfo.recordset[0].Longitud;
+            const distancia = calcularDistancia(lat, lon, tLat, tLon);
+            
+            // Si está a más de 50 metros, rechazamos
+            if (distancia > 50) {
+                return res.status(400).json({ ok: false, error: `Estás muy lejos de la tienda (${Math.round(distancia)}m). Acércate para marcar.` });
+            }
+        } else {
+             return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
+        }
+
+        // 4. Calcular Hora y Estado
+        const userResult = await pool.request()
+            .input('id', sql.Int, usuarioID)
+            .query("SELECT CONVERT(varchar, HoraEntrada, 108) AS HoraEntrada FROM Usuarios WHERE UsuarioID = @id");
+        
         const horarioOficial = userResult.recordset[0].HoraEntrada;
         let horaLimiteStr = '08:05:00'; 
+        
         if (typeof horarioOficial === 'string') {
             const [h, m] = horarioOficial.split(':');
-            const horaLimite = new Date(); horaLimite.setHours(parseInt(h), parseInt(m) + 5, 0); 
+            const horaLimite = new Date(); 
+            horaLimite.setHours(parseInt(h), parseInt(m) + 5, 0); 
             horaLimiteStr = horaLimite.toTimeString().split(' ')[0];
         }
 
         let horaServidor;
         if (modoDemo) {
-            const [h, m] = horarioOficial.split(':');
-            const horaSimulada = new Date(); horaSimulada.setHours(parseInt(h) - 1, 45, 0); 
-            horaServidor = horaSimulada.toTimeString().split(' ')[0];
+            if (typeof horarioOficial === 'string') {
+                const [h, m] = horarioOficial.split(':');
+                const horaSimulada = new Date(); 
+                horaSimulada.setHours(parseInt(h) - 1, 45, 0); 
+                horaServidor = horaSimulada.toTimeString().split(' ')[0];
+            } else {
+                horaServidor = '07:45:00';
+            }
         } else {
             const timeResult = await pool.request().query("SELECT FORMAT(GETDATE(), 'HH:mm:ss') as HoraActual");
             horaServidor = timeResult.recordset[0].HoraActual;
         }
+        
         horaServidor = String(horaServidor);
-        const estado = horaServidor > horaLimiteStr ? 'Tardanza' : 'Puntual';
+        const estadoEntrada = horaServidor > horaLimiteStr ? 'Tardanza' : 'Puntual';
 
+        // 5. Insertar en la base de datos
         await pool.request()
-            .input('u', sql.Int, usuarioID).input('s', sql.Int, sucursalID).input('h', sql.VarChar, horaServidor).input('e', sql.NVarChar, estado)
-            .query(`INSERT INTO Asistencias (UsuarioID, SucursalID, Fecha, HoraEntrada, EstadoEntrada) VALUES (@u, @s, CAST(GETDATE() AS DATE), CAST(@h AS TIME), @e)`);
+            .input('usuarioID', sql.Int, usuarioID)
+            .input('sucursalID', sql.Int, sucursalID)
+            .input('hora', sql.VarChar, horaServidor) 
+            .input('estado', sql.NVarChar, estadoEntrada)
+            .query(`
+                INSERT INTO Asistencias (UsuarioID, SucursalID, Fecha, HoraEntrada, EstadoEntrada)
+                VALUES (@usuarioID, @sucursalID, CAST(GETDATE() AS DATE), CAST(@hora AS TIME), @estado)
+            `);
 
-        res.json({ ok: true, mensaje: 'Entrada registrada', hora: horaServidor, estado });
-    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+        res.json({ ok: true, mensaje: 'Entrada registrada', hora: horaServidor, estado: estadoEntrada });
+    } catch (err) { 
+        res.status(500).json({ ok: false, error: err.message }); 
+    }
 });
 
-// SALIDA CON VALIDACIÓN DE QR
+// SALIDA CON VALIDACIÓN DE QR Y GPS
 app.post('/api/salida', async (req, res) => {
-    const { usuarioID, sucursalID, modoDemo, codigoQR } = req.body;
+    const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
     try {
         const pool = await sql.connect(config);
         
-        const sucInfo = await pool.request().input('sucID', sql.Int, sucursalID).query('SELECT CodigoQR FROM Sucursales WHERE SucursalID = @sucID');
+        // 1. Validar el Código QR
+        const sucInfo = await pool.request().input('sucID', sql.Int, sucursalID).query('SELECT CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
         if (sucInfo.recordset.length > 0 && sucInfo.recordset[0].CodigoQR && sucInfo.recordset[0].CodigoQR !== codigoQR) {
             return res.status(400).json({ ok: false, error: 'El QR no pertenece a tu tienda.' });
         }
 
+        // 2. Validar Ubicación GPS (Si el celular envía lat y lon)
+        if (lat && lon) {
+            const tLat = sucInfo.recordset[0].Latitud;
+            const tLon = sucInfo.recordset[0].Longitud;
+            const distancia = calcularDistancia(lat, lon, tLat, tLon);
+            
+            // Si está a más de 50 metros, rechazamos
+            if (distancia > 50) {
+                return res.status(400).json({ ok: false, error: `Estás muy lejos de la tienda (${Math.round(distancia)}m). Acércate para marcar.` });
+            }
+        } else {
+             return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
+        }
+
+        // 3. Registrar la salida
         const userResult = await pool.request().input('id', sql.Int, usuarioID).query("SELECT CONVERT(varchar, HoraSalida, 108) AS HoraSalida FROM Usuarios WHERE UsuarioID = @id");
         const horarioOficial = userResult.recordset[0].HoraSalida;
         
@@ -208,6 +258,19 @@ app.get('/api/panel', async (req, res) => {
         res.json({ ok: true, data: result.recordset });
     } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
 });
+
+// Función para calcular distancia en metros entre dos coordenadas
+function calcularDistancia(lat1, lon1, lat2, lon2) {
+    const R = 6371e3; // Radio de la Tierra en metros
+    const rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad;
+    const dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Devuelve la distancia en metros
+}
 
 const port = process.env.PORT || 3000;
 app.listen(port, '0.0.0.0', () => console.log(`Servidor en puerto ${port}`));

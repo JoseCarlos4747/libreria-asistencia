@@ -245,18 +245,33 @@ app.post('/api/salida', async (req, res) => {
 });
 
 app.get('/api/panel', async (req, res) => {
+    const { fecha } = req.query; // Recibe la fecha elegida (ej. '2026-11-29')
     try {
         const pool = await sql.connect(config);
-        const result = await pool.request().query(`
+        const request = pool.request();
+        
+        let filtroFecha = "WHERE A.Fecha = CAST(GETDATE() AS DATE)";
+        if (fecha) {
+            request.input('fecha', sql.Date, fecha);
+            filtroFecha = "WHERE A.Fecha = @fecha";
+        }
+
+        const result = await request.query(`
             SELECT A.AsistenciaID, U.NombreCompleto, S.Nombre AS Sucursal, 
-                   CONVERT(varchar, A.HoraEntrada, 108) AS HoraEntrada, CONVERT(varchar, A.HoraSalida, 108) AS HoraSalida,
+                   CONVERT(varchar, A.HoraEntrada, 108) AS HoraEntrada, 
+                   CONVERT(varchar, A.HoraSalida, 108) AS HoraSalida,
                    A.EstadoEntrada, A.EstadoSalida
             FROM Asistencias A
             JOIN Usuarios U ON A.UsuarioID = U.UsuarioID
             JOIN Sucursales S ON A.SucursalID = S.SucursalID
-            WHERE A.Fecha = CAST(GETDATE() AS DATE) ORDER BY A.HoraEntrada DESC`);
+            ${filtroFecha}
+            ORDER BY A.HoraEntrada DESC
+        `);
+        
         res.json({ ok: true, data: result.recordset });
-    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+    } catch (err) { 
+        res.status(500).json({ ok: false, error: err.message }); 
+    }
 });
 
 // Función para calcular distancia en metros entre dos coordenadas

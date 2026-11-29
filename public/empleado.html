@@ -91,10 +91,10 @@
         }
 
         async function procesarAsistencia(tipo, qrLeido) {
-            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info">Obteniendo ubicación GPS...</div>`;
+            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info">Obteniendo GPS...</div>`;
             
             if (!navigator.geolocation) {
-                return document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Tu celular no soporta GPS.</div>`;
+                return document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Celular sin GPS.</div>`;
             }
 
             navigator.geolocation.getCurrentPosition(async (position) => {
@@ -117,12 +117,11 @@
                 
                 if(data.ok) {
                     document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
-                    setTimeout(() => window.location.reload(), 2000);
                 } else {
                     document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
                 }
             }, (error) => {
-                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el acceso a tu ubicación para marcar.</div>`;
+                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS para marcar.</div>`;
             }, { enableHighAccuracy: true });
         }
 

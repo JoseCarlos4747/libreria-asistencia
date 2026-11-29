@@ -5,56 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Librería Uni - Acceso</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { 
-            background: linear-gradient(135deg, #0a192f 0%, #1a1a1a 100%); 
-            min-height: 100vh; 
-            display: flex; 
-            align-items: center; 
-            font-family: 'Segoe UI', sans-serif; 
-        }
-        .glass-card { 
-            background: rgba(255, 255, 255, 0.05); 
-            backdrop-filter: blur(15px); 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            border-radius: 20px; 
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6); 
-            color: white; 
-        }
-        .logo-circle { 
-            width: 90px; height: 90px; 
-            background-color: #d4af37; 
-            border-radius: 50%; 
-            display: flex; align-items: center; justify-content: center; 
-            margin: 0 auto 15px auto; 
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
-        }
-        .logo-circle i { font-size: 3rem; color: #0a192f; }
+        body { background: linear-gradient(135deg, #0a192f 0%, #1a1a1a 100%); min-height: 100vh; display: flex; align-items: center; font-family: 'Segoe UI', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); color: white; }
+        
+        /* LOGO SVG DORADO */
+        .logo-circle { width: 90px; height: 90px; background-color: #d4af37; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+        .logo-circle svg { width: 45px; height: 45px; fill: #0a192f; }
+        
         .titulo-dorado { color: #d4af37; font-weight: 800; letter-spacing: 1px; }
-        
-        .form-control { 
-            background: rgba(255,255,255,0.08); 
-            border: 1px solid rgba(255,255,255,0.2); 
-            color: white; 
-            padding: 12px;
-        }
-        .form-control:focus { 
-            background: rgba(255,255,255,0.15); 
-            color: white; 
-            border-color: #d4af37; 
-            box-shadow: none; 
-        }
+        .form-control { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 12px; }
+        .form-control:focus { background: rgba(255,255,255,0.15); color: white; border-color: #d4af37; box-shadow: none; }
         .form-control::placeholder { color: #a0a0a0; }
-        
-        .btn-dorado { 
-            background: #d4af37; 
-            color: #0a192f; 
-            font-weight: bold; 
-            border: none; 
-            padding: 12px;
-            transition: 0.3s; 
-        }
+        .btn-dorado { background: #d4af37; color: #0a192f; font-weight: bold; border: none; padding: 12px; transition: 0.3s; }
         .btn-dorado:hover { background: #f1c40f; transform: translateY(-2px); }
         .nav-tabs .nav-link { color: #a0a0a0; border: none; font-weight: 600; }
         .nav-tabs .nav-link.active { color: #d4af37; background: transparent; border-bottom: 3px solid #d4af37; }
@@ -65,8 +28,11 @@
         <div class="card glass-card mx-auto" style="max-width: 420px;">
             <div class="card-body p-4 p-md-5">
                 
-                <!-- LOGO DORADO -->
-                <div class="logo-circle"><i class="fa-solid fa-book-open"></i></div>
+                <!-- LOGO SVG -->
+                <div class="logo-circle">
+                    <svg viewBox="0 0 24 24"><path d="M21 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM7 18V6h12v12H7z"/><path d="M3 6H2v14a2 2 0 0 0 2 2h14v-1H4a1 1 0 0 1-1-1V6z"/></svg>
+                </div>
+                
                 <h2 class="text-center titulo-dorado mb-1">Librería Uni</h2>
                 <p class="text-center small mb-4" style="color: #a0a0a0;">Sistema de Asistencia</p>
 
@@ -76,7 +42,6 @@
                 </ul>
 
                 <div class="tab-content">
-                    <!-- LOGIN -->
                     <div class="tab-pane fade show active" id="login">
                         <input type="email" id="login-correo" class="form-control mb-3" placeholder="Correo Electrónico">
                         <input type="password" id="login-password" class="form-control mb-4" placeholder="Contraseña">
@@ -84,7 +49,6 @@
                         <div id="login-error" class="text-danger small mt-2 text-center"></div>
                     </div>
 
-                    <!-- REGISTRO -->
                     <div class="tab-pane fade" id="registro">
                         <input type="text" id="reg-nombre" class="form-control mb-2" placeholder="Nombre Completo">
                         <input type="text" id="reg-dni" class="form-control mb-2" placeholder="DNI" maxlength="8">
@@ -133,14 +97,8 @@
             const res = await fetch('/api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, dni, correo, password, telefono, sucursalID, rol: 'Empleado' }) });
             const data = await res.json();
             const msj = document.getElementById('reg-mensaje');
-            if (data.ok) { 
-                msj.className = "text-success small mt-2 text-center fw-bold"; 
-                msj.innerText = data.mensaje; 
-                setTimeout(() => document.querySelector('[data-bs-target="#login"]').click(), 2000); 
-            } else { 
-                msj.className = "text-danger small mt-2 text-center fw-bold"; 
-                msj.innerText = data.error; 
-            }
+            if (data.ok) { msj.className = "text-success small mt-2 text-center fw-bold"; msj.innerText = data.mensaje; setTimeout(() => document.querySelector('[data-bs-target="#login"]').click(), 2000); }
+            else { msj.className = "text-danger small mt-2 text-center fw-bold"; msj.innerText = data.error; }
         }
     </script>
 </body>

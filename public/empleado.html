@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>App Empleado - Librería Uni</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* MODO CLARO Y OSCURO (Letras blancas en oscuro) */
         :root { --bg-color: #f4f6f9; --text-color: #0d3b66; --card-bg: #ffffff; --nav-bg: #0d3b66; --border-color: #0d3b66; }
         [data-theme="dark"] { --bg-color: #121212; --text-color: #ffffff; --card-bg: #1e1e1e; --nav-bg: #000000; --border-color: #d4af37; }
         
@@ -15,20 +13,8 @@
         .navbar-custom { background-color: var(--nav-bg); border-bottom: 3px solid #d4af37; }
         .navbar-brand { color: #ffffff !important; font-weight: bold; }
         
-        /* LOGO EN EL CENTRO DE LA PANTALLA */
-        .logo-principal { 
-            width: 80px; height: 80px; 
-            background-color: #d4af37; 
-            border-radius: 50%; 
-            display: flex; align-items: center; justify-content: center; 
-            margin: 0 auto 15px auto; 
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-        }
-        .logo-principal i { font-size: 2.5rem; color: #0a192f; }
-
         .card-custom { background-color: var(--card-bg); border-radius: 15px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.1); color: var(--text-color); }
         
-        /* BOTONES ELEGANTES */
         .btn-entrada { background-color: #0d3b66; color: #ffffff; border: 2px solid #0d3b66; padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
         .btn-entrada:hover { background-color: #092a4a; color: #d4af37; }
         .btn-salida { background-color: transparent; color: var(--text-color); border: 2px solid var(--border-color); padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
@@ -44,30 +30,23 @@
     </style>
 </head>
 <body>
-    <!-- Navbar -->
     <nav class="navbar navbar-dark navbar-custom mb-4">
         <div class="container-fluid justify-content-between">
-            <span class="navbar-brand mb-0 h1"><i class="fa-solid fa-book-open me-2"></i>Librería Uni</span>
-            <button onclick="abrirConfig()" class="btn btn-config btn-sm"><i class="fa-solid fa-gear"></i></button>
+            <span class="navbar-brand mb-0 h1">Librería Uni</span>
+            <button onclick="abrirConfig()" class="btn btn-config btn-sm"><svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/></svg></button>
         </div>
     </nav>
 
     <div class="container text-center">
+        <img id="fotoPrincipal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="rounded-circle mb-2" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #d4af37;">
+        <h4 id="nombreUsuario" class="mb-4 fw-bold">Cargando...</h4>
         
-        <!-- LOGO Y NOMBRE -->
-        <div class="logo-principal"><i class="fa-solid fa-book-open"></i></div>
-        
-        <div class="mb-4">
-            <img id="fotoPrincipal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="rounded-circle shadow-sm" style="width: 60px; height: 60px; object-fit: cover; border: 2px solid #d4af37;">
-            <h4 id="nombreUsuario" class="mt-2 fw-bold">Cargando...</h4>
-        </div>
-
         <div class="card card-custom mx-auto" style="max-width: 400px;">
             <div class="card-body p-4">
                 <h5 class="mb-4 fw-bold">Mi Asistencia de Hoy</h5>
                 <div class="d-grid gap-3">
-                    <button onclick="abrirEscaner('entrada')" class="btn btn-entrada shadow-sm"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i> MARCAR ENTRADA</button>
-                    <button onclick="abrirEscaner('salida')" class="btn btn-salida shadow-sm"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> MARCAR SALIDA</button>
+                    <button onclick="abrirEscaner('entrada')" class="btn btn-entrada shadow-sm">MARCAR ENTRADA</button>
+                    <button onclick="abrirEscaner('salida')" class="btn btn-salida shadow-sm">MARCAR SALIDA</button>
                 </div>
                 <div id="reader" style="width:100%; display:none; margin-top: 15px; border-radius: 10px; overflow: hidden;"></div>
                 <div id="mensaje" class="mt-4"></div>
@@ -76,49 +55,40 @@
         <button onclick="logout()" class="btn btn-outline-secondary mt-4 btn-sm" style="border-radius: 20px;">Cerrar Sesión</button>
     </div>
 
-    <!-- MODAL DE CONFIGURACIÓN -->
     <div class="modal fade" id="modalConfig" tabindex="-1">
         <div class="modal-dialog modal-dialog-scrollable">
             <div class="modal-content" style="border-radius: 15px; background-color: var(--card-bg); color: var(--text-color);">
                 <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
                     <h5 class="modal-title fw-bold">Mi Perfil y Ajustes</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
                 </div>
                 <div class="modal-body text-center">
-                    
-                    <!-- Foto de Perfil -->
                     <img id="fotoPerfilModal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-pic">
                     <input type="file" id="inputFoto" class="form-control form-control-sm mb-3" accept="image/*" onchange="subirFoto(event)">
                     
                     <div class="text-start mb-3">
                         <label class="small fw-bold">Nombre Completo</label>
                         <input type="text" id="perfil-nombre" class="form-control mb-2">
-                        
                         <label class="small fw-bold">Teléfono</label>
                         <input type="text" id="perfil-telefono" class="form-control mb-2">
-                        
                         <label class="small fw-bold">Correo (No editable)</label>
                         <input type="email" id="perfil-correo" class="form-control mb-2" disabled>
                     </div>
 
-                    <button onclick="guardarPerfil()" class="btn btn-success w-100 mb-3 fw-bold"><i class="fa-solid fa-floppy-disk me-2"></i>Guardar Cambios</button>
-                    <button onclick="cambiarPassword()" class="btn btn-warning w-100 mb-4 fw-bold" style="color: #0d3b66;"><i class="fa-solid fa-key me-2"></i>Cambiar Contraseña</button>
+                    <button onclick="guardarPerfil()" class="btn btn-success w-100 mb-3 fw-bold">Guardar Cambios</button>
+                    <button onclick="cambiarPassword()" class="btn btn-warning w-100 mb-4 fw-bold" style="color: #0d3b66;">Cambiar Contraseña</button>
                     
                     <hr style="border-color: var(--border-color);">
                     
-                    <!-- MODO OSCURO -->
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <span class="fw-bold"><i class="fa-solid fa-moon me-2"></i>Modo Oscuro</span>
+                        <span class="fw-bold">Modo Oscuro</span>
                         <div class="form-check form-switch">
                             <input class="form-check-input" type="checkbox" id="switchTema" onchange="cambiarTema()">
                         </div>
                     </div>
 
-                    <!-- RANKING -->
-                    <h6 class="fw-bold text-start mb-3"><i class="fa-solid fa-trophy text-warning me-2"></i>Ranking de Puntualidad</h6>
-                    <div id="listaRanking" class="text-start">
-                        <!-- Se llena por JS -->
-                    </div>
+                    <h6 class="fw-bold text-start mb-3">Ranking de Puntualidad</h6>
+                    <div id="listaRanking" class="text-start"></div>
                 </div>
             </div>
         </div>
@@ -182,7 +152,7 @@
         }
 
         async function procesarAsistencia(tipo, qrLeido) {
-            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info"><i class="fa-solid fa-spinner fa-spin me-2"></i>Validando GPS...</div>`;
+            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info">Validando GPS...</div>`;
             navigator.geolocation.getCurrentPosition(async (position) => {
                 const res = await fetch(`/api/${tipo}`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -190,9 +160,9 @@
                 });
                 const data = await res.json();
                 if(data.ok) {
-                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-circle-check me-2"></i>${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
+                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
                 } else {
-                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Error: ${data.error}</div>`;
+                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
                 }
             }, (error) => {
                 document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS.</div>`;

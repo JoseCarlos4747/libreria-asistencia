@@ -1,6 +1,7 @@
 const express = require('express');
 const sql = require('mssql');
 const cors = require('cors');
+const bcrypt = require('bcryptjs');
 
 const app = express();
 app.use(cors());
@@ -19,40 +20,96 @@ app.post('/api/registro', async (req, res) => {
     const { nombre, dni, correo, password, telefono, sucursalID, rol } = req.body;
     try {
         const pool = await sql.connect(config);
-        const check = await pool.request().input('correo', sql.NVarChar, correo).query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
-        if (check.recordset.length > 0) return res.status(400).json({ ok: false, error: 'Correo ya registrado.' });
         
+        // Validar si el correo ya existe
+        const check = await pool.request().input('correo', sql.NVarChar, correo).query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
+        if (check.recordset.length > 0) return res.status(400).json({ ok: false, error: 'Este correo ya está registrado.' });
+
+        // ENCRIPTAR LA CONTRASEÑA
+        const salt = await bcrypt.genSalt(10);
+        const passwordEncriptada = await bcrypt.hash(password, salt);
+
         await pool.request()
             .input('nombre', sql.NVarChar, nombre).input('dni', sql.VarChar, dni).input('correo', sql.NVarChar, correo)
-            .input('password', sql.NVarChar, password).input('telefono', sql.VarChar, telefono)
+            .input('password', sql.NVarChar, passwordEncriptada) // <-- Guardamos la encriptada
+            .input('telefono', sql.VarChar, telefono)
             .input('rol', sql.NVarChar, rol || 'Empleado').input('sucursalID', sql.Int, sucursalID ? parseInt(sucursalID) : null)
             .query(`INSERT INTO Usuarios (NombreCompleto, DNI, CorreoGoogle, Password, Telefono, Rol, SucursalID) VALUES (@nombre, @dni, @correo, @password, @telefono, @rol, @sucursalID)`);
-        res.json({ ok: true, mensaje: 'Cuenta creada.' });
+            
+        res.json({ ok: true, mensaje: 'Cuenta creada exitosamente.' });
     } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
 });
 
+// 2. LOGIN (Validando contraseña encriptada y bloqueo por intentos)
 app.post('/api/login', async (req, res) => {
     const { correo, password } = req.body;
     try {
         const pool = await sql.connect(config);
-        const result = await pool.request().input('correo', sql.NVarChar, correo).input('password', sql.NVarChar, password)
-            .query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo AND Password = @password');
-        if (result.recordset.length > 0) res.json({ ok: true, usuario: result.recordset[0] });
-        else res.status(401).json({ ok: false, error: 'Credenciales incorrectas' });
+        
+        // Buscamos al usuario por correo
+        const result = await pool.request().input('correo', sql.NVarChar, correo).query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
+        
+        if (result.recordset.length === 0) {
+            return res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos' });
+        }
+
+        const usuario = result.recordset[0];
+
+        // Lógica de bloqueo (si supera 3 intentos, se bloquea por 15 min)
+        if (usuario.BloqueadoHasta && new Date(usuario.BloqueadoHasta) > new Date()) {
+            const minutosRestantes = Math.ceil((new Date(usuario.BloqueadoHasta) - new Date()) / 60000);
+            return res.status(403).json({ ok: false, error: `Cuenta bloqueada por seguridad. Intente en ${minutosRestantes} minutos.` });
+        }
+
+        // Comparar contraseña ingresada con la encriptada en la BD
+        const passwordValida = await bcrypt.compare(password, usuario.Password);
+
+        if (passwordValida) {
+            // Resetear intentos fallidos si entró bien
+            await pool.request().input('id', sql.Int, usuario.UsuarioID).query('UPDATE Usuarios SET IntentosFallidos = 0, BloqueadoHasta = NULL WHERE UsuarioID = @id');
+            
+            delete usuario.Password; // No enviamos la contraseña al frontend por seguridad
+            res.json({ ok: true, usuario });
+        } else {
+            // Sumar intento fallido
+            const intentos = (usuario.IntentosFallidos || 0) + 1;
+            let bloqueo = null;
+            if (intentos >= 3) {
+                bloqueo = new Date(new Date().getTime() + 15 * 60000); // Bloquear 15 minutos
+            }
+            
+            await pool.request()
+                .input('id', sql.Int, usuario.UsuarioID)
+                .input('intentos', sql.Int, intentos)
+                .input('bloqueo', sql.DateTime, bloqueo)
+                .query('UPDATE Usuarios SET IntentosFallidos = @intentos, BloqueadoHasta = @bloqueo WHERE UsuarioID = @id');
+
+            if (bloqueo) {
+                return res.status(403).json({ ok: false, error: 'Demasiados intentos fallidos. Cuenta bloqueada por 15 minutos.' });
+            }
+            res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos' });
+        }
     } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
 });
 
+// 3. CAMBIAR CONTRASEÑA (Validando la antigua encriptada)
 app.post('/api/cambiar-password', async (req, res) => {
     const { correo, passwordActual, passwordNueva } = req.body;
     try {
         const pool = await sql.connect(config);
-        const check = await pool.request().input('correo', sql.NVarChar, correo).input('pass', sql.NVarChar, passwordActual)
-            .query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo AND Password = @pass');
-        if (check.recordset.length === 0) return res.status(401).json({ ok: false, error: 'Contraseña actual incorrecta.' });
         
-        await pool.request().input('correo', sql.NVarChar, correo).input('nueva', sql.NVarChar, passwordNueva)
-            .query('UPDATE Usuarios SET Password = @nueva WHERE CorreoGoogle = @correo');
-        res.json({ ok: true, mensaje: 'Contraseña actualizada.' });
+        const result = await pool.request().input('correo', sql.NVarChar, correo).query('SELECT Password FROM Usuarios WHERE CorreoGoogle = @correo');
+        if (result.recordset.length === 0) return res.status(404).json({ ok: false, error: 'Usuario no encontrado.' });
+
+        const passwordValida = await bcrypt.compare(passwordActual, result.recordset[0].Password);
+        if (!passwordValida) return res.status(401).json({ ok: false, error: 'La contraseña actual es incorrecta.' });
+
+        const salt = await bcrypt.genSalt(10);
+        const passwordNuevaEncriptada = await bcrypt.hash(passwordNueva, salt);
+
+        await pool.request().input('correo', sql.NVarChar, correo).input('nueva', sql.NVarChar, passwordNuevaEncriptada).query('UPDATE Usuarios SET Password = @nueva WHERE CorreoGoogle = @correo');
+        
+        res.json({ ok: true, mensaje: 'Contraseña actualizada correctamente.' });
     } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
 });
 

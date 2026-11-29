@@ -6,9 +6,9 @@
     <title>Librería Uni - Acceso</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        /* Fondo Azul */
+        /* Fondo Azul suave */
         body { 
-            background-color: #0d3b66; 
+            background-color: #0d3b66; /* Azul oscuro elegante */
             min-height: 100vh; 
             display: flex; 
             align-items: center; 
@@ -23,23 +23,23 @@
             border: none;
         }
         
-        /* Logo Dorado */
+        /* Logo: Círculo Azul con Libro Blanco */
         .logo-circle { 
-            width: 90px; height: 90px; 
-            background-color: #d4af37; 
+            width: 80px; height: 80px; 
+            background-color: #0d3b66; 
             border-radius: 50%; 
             display: flex; align-items: center; justify-content: center; 
             margin: 0 auto 15px auto; 
-            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 4px 10px rgba(13, 59, 102, 0.3);
         }
-        .logo-circle svg { width: 45px; height: 45px; fill: #0d3b66; }
+        .logo-circle svg { width: 40px; height: 40px; fill: #ffffff; }
         
         /* Títulos */
         .titulo { color: #0d3b66; font-weight: 800; letter-spacing: 1px; }
         
         /* Inputs */
         .form-control { 
-            background: #f4f6f9; 
+            background: #f8f9fa; 
             border: 1px solid #ced4da; 
             color: #333; 
             padding: 12px;
@@ -47,24 +47,24 @@
         .form-control:focus { 
             background: #ffffff; 
             color: #333; 
-            border-color: #d4af37; 
-            box-shadow: 0 0 5px rgba(212, 175, 55, 0.5); 
+            border-color: #0d3b66; 
+            box-shadow: 0 0 5px rgba(13, 59, 102, 0.3); 
         }
         
-        /* Botón Dorado */
-        .btn-dorado { 
-            background: #d4af37; 
-            color: #0d3b66; 
+        /* Botón Azul */
+        .btn-azul { 
+            background: #0d3b66; 
+            color: #ffffff; 
             font-weight: bold; 
             border: none; 
             padding: 12px;
             transition: 0.3s; 
         }
-        .btn-dorado:hover { background: #f1c40f; transform: translateY(-2px); }
+        .btn-azul:hover { background: #092a4a; transform: translateY(-2px); color: #ffffff; }
         
         /* Pestañas */
         .nav-tabs .nav-link { color: #6c757d; border: none; font-weight: 600; }
-        .nav-tabs .nav-link.active { color: #0d3b66; background: transparent; border-bottom: 3px solid #d4af37; }
+        .nav-tabs .nav-link.active { color: #0d3b66; background: transparent; border-bottom: 3px solid #0d3b66; }
     </style>
 </head>
 <body class="py-4">
@@ -72,6 +72,7 @@
         <div class="card card-custom mx-auto" style="max-width: 420px;">
             <div class="card-body p-4 p-md-5">
                 
+                <!-- LOGO AZUL -->
                 <div class="logo-circle">
                     <svg viewBox="0 0 24 24"><path d="M21 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM7 18V6h12v12H7z"/><path d="M3 6H2v14a2 2 0 0 0 2 2h14v-1H4a1 1 0 0 1-1-1V6z"/></svg>
                 </div>
@@ -85,13 +86,15 @@
                 </ul>
 
                 <div class="tab-content">
+                    <!-- LOGIN -->
                     <div class="tab-pane fade show active" id="login">
                         <input type="email" id="login-correo" class="form-control mb-3" placeholder="Correo Electrónico">
                         <input type="password" id="login-password" class="form-control mb-4" placeholder="Contraseña">
-                        <button onclick="login()" class="btn btn-dorado w-100 rounded-3">Iniciar Sesión</button>
+                        <button onclick="login()" class="btn btn-azul w-100 rounded-3">Iniciar Sesión</button>
                         <div id="login-error" class="text-danger small mt-2 text-center"></div>
                     </div>
 
+                    <!-- REGISTRO -->
                     <div class="tab-pane fade" id="registro">
                         <input type="text" id="reg-nombre" class="form-control mb-2" placeholder="Nombre Completo">
                         <input type="text" id="reg-dni" class="form-control mb-2" placeholder="DNI" maxlength="8">
@@ -107,7 +110,7 @@
                             <option value="5">Tienda 5</option>
                             <option value="6">Tienda 6</option>
                         </select>
-                        <button onclick="registrar()" class="btn btn-dorado w-100 rounded-3">Crear Cuenta</button>
+                        <button onclick="registrar()" class="btn btn-azul w-100 rounded-3">Crear Cuenta</button>
                         <div id="reg-mensaje" class="small mt-2 text-center"></div>
                     </div>
                 </div>
@@ -117,7 +120,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // ... (Misma lógica de login y registro de antes, no cambia) ...
         async function login() {
             const correo = document.getElementById('login-correo').value;
             const password = document.getElementById('login-password').value;

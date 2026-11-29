@@ -7,24 +7,34 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
-        .navbar-custom { background-color: #1a1a1a; border-bottom: 3px solid #d4af37; }
-        .navbar-brand { color: #d4af37 !important; font-weight: bold; letter-spacing: 1px; }
+        .navbar-custom { background-color: #0d3b66; border-bottom: 3px solid #d4af37; }
+        .navbar-brand { color: #ffffff !important; font-weight: bold; letter-spacing: 1px; }
+        .navbar-brand span { color: #d4af37; }
         .card-custom { border-radius: 15px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
         .table th { background-color: #0d3b66 !important; color: white !important; border-bottom: 2px solid #d4af37; }
+        .btn-refresh { background-color: #0d3b66; color: #ffffff; border: 1px solid #0d3b66; font-weight: 600; transition: 0.3s; }
+        .btn-refresh:hover { background-color: #092a4a; color: #d4af37; }
+        .date-filter { border: 2px solid #0d3b66; border-radius: 8px; color: #0d3b66; font-weight: 600; }
+        .date-filter:focus { border-color: #d4af37; box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25); }
     </style>
 </head>
 <body>
     <nav class="navbar navbar-dark navbar-custom mb-4">
         <div class="container-fluid justify-content-between">
-            <span class="navbar-brand">Admin - Librería Uni</span>
+            <span class="navbar-brand">Librería <span>Uni</span> | Panel Admin</span>
             <button onclick="logout()" class="btn btn-outline-light btn-sm">Salir</button>
         </div>
     </nav>
 
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-bold" style="color: #0d3b66;">Asistencia de Hoy</h3>
-            <button onclick="cargarDatos()" class="btn btn-outline-primary btn-sm">Actualizar</button>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <h3 class="fw-bold mb-0" style="color: #0d3b66;">Registro de Asistencias</h3>
+            
+            <div class="d-flex align-items-center gap-2">
+                <label for="filtroFecha" class="fw-bold small text-muted mb-0">Fecha:</label>
+                <input type="date" id="filtroFecha" class="form-control form-control-sm date-filter" onchange="cargarDatos()">
+                <button onclick="cargarDatos()" class="btn btn-refresh btn-sm">Actualizar</button>
+            </div>
         </div>
 
         <div class="card card-custom">
@@ -51,16 +61,37 @@
         const usuario = JSON.parse(localStorage.getItem('usuario'));
         if (!usuario || usuario.Rol !== 'Administradora') window.location.href = 'login.html';
 
+        // Inicializar el input con la fecha local de hoy (YYYY-MM-DD)
+        const inputFecha = document.getElementById('filtroFecha');
+        const hoyLocal = new Date();
+        const yyyy = hoyLocal.getFullYear();
+        const mm = String(hoyLocal.getMonth() + 1).padStart(2, '0');
+        const dd = String(hoyLocal.getDate()).padStart(2, '0');
+        inputFecha.value = `${yyyy}-${mm}-${dd}`;
+
         async function cargarDatos() {
-            const res = await fetch('/api/panel');
+            const fechaSeleccionada = inputFecha.value;
+            const res = await fetch(`/api/panel?fecha=${fechaSeleccionada}`);
             const data = await res.json();
             const tbody = document.getElementById('tablaDatos');
             tbody.innerHTML = '';
+
+            if (!data.data || data.data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-4 text-muted fw-semibold">
+                            No hay registros de asistencia para la fecha seleccionada.
+                        </td>
+                    </tr>`;
+                return;
+            }
             
             data.data.forEach(row => {
                 const entrada = row.HoraEntrada ? row.HoraEntrada.substring(0, 5) : '--:--';
                 const salida = row.HoraSalida ? row.HoraSalida.substring(0, 5) : '--:--';
-                let badge = row.EstadoEntrada === 'Tardanza' ? `<span class="badge bg-danger">Tardanza</span>` : `<span class="badge bg-success">Puntual</span>`;
+                let badge = row.EstadoEntrada === 'Tardanza' 
+                    ? `<span class="badge bg-danger">Tardanza</span>` 
+                    : `<span class="badge bg-success">Puntual</span>`;
 
                 tbody.innerHTML += `
                     <tr>
@@ -73,7 +104,11 @@
             });
         }
         
-        function logout() { localStorage.removeItem('usuario'); window.location.href = 'login.html'; }
+        function logout() { 
+            localStorage.removeItem('usuario'); 
+            window.location.href = 'login.html'; 
+        }
+
         cargarDatos();
         setInterval(cargarDatos, 30000);
     </script>

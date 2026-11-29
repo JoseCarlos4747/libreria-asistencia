@@ -12,12 +12,14 @@
         body { background-color: var(--bg-color); color: var(--text-color); transition: 0.3s; font-family: 'Segoe UI', sans-serif; }
         .navbar-custom { background-color: var(--nav-bg); border-bottom: 3px solid #d4af37; }
         .navbar-brand { color: #ffffff !important; font-weight: bold; }
+        .navbar-brand span { color: #d4af37; }
         
         .card-custom { background-color: var(--card-bg); border-radius: 15px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.1); color: var(--text-color); }
         
         .btn-entrada { background-color: #0d3b66; color: #ffffff; border: 2px solid #0d3b66; padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
-        .btn-entrada:hover { background-color: #092a4a; color: #d4af37; }
+        .btn-entrada:hover { background-color: #092a4a; color: #d4af37; border-color: #d4af37; }
         .btn-salida { background-color: transparent; color: var(--text-color); border: 2px solid var(--border-color); padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
+        .btn-salida:hover { background-color: rgba(212, 175, 55, 0.15); }
         
         .btn-config { color: #d4af37; border: 1px solid #d4af37; background: transparent; }
         .btn-config:hover { background: #d4af37; color: #0d3b66; }
@@ -26,26 +28,26 @@
         .ranking-item { border-bottom: 1px solid rgba(0,0,0,0.1); padding: 10px 0; }
         [data-theme="dark"] .ranking-item { border-bottom: 1px solid rgba(255,255,255,0.1); }
 
-        /* Botón de cerrar (X) dinámico */
-        .btn-close-custom {
-            filter: invert(0); /* Modo claro: X negra */
-        }
-        [data-theme="dark"] .btn-close-custom {
-            filter: invert(1); /* Modo oscuro: X blanca */
-        }
+        .btn-close-custom { filter: invert(0); }
+        [data-theme="dark"] .btn-close-custom { filter: invert(1); }
     </style>
 </head>
 <body>
     <nav class="navbar navbar-dark navbar-custom mb-4">
         <div class="container-fluid justify-content-between">
-            <span class="navbar-brand mb-0 h1">Librería Uni</span>
-            <button onclick="abrirConfig()" class="btn btn-config btn-sm"><svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/></svg></button>
+            <span class="navbar-brand mb-0 h1">Librería <span>Uni</span></span>
+            <button onclick="abrirConfig()" class="btn btn-config btn-sm" aria-label="Ajustes">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/>
+                    <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/>
+                </svg>
+            </button>
         </div>
     </nav>
 
     <div class="container text-center">
         <!-- Foto Principal -->
-        <img id="fotoPrincipal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="rounded-circle mb-2" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #d4af37;">
+        <img id="fotoPrincipal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="rounded-circle mb-2" style="width: 75px; height: 75px; object-fit: cover; border: 3px solid #d4af37;">
         <h4 id="nombreUsuario" class="mb-4 fw-bold">Cargando...</h4>
         
         <div class="card card-custom mx-auto" style="max-width: 400px;">
@@ -68,7 +70,6 @@
             <div class="modal-content" style="border-radius: 15px; background-color: var(--card-bg); color: var(--text-color);">
                 <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
                     <h5 class="modal-title fw-bold">Mi Perfil y Ajustes</h5>
-                    <!-- LA X DINÁMICA -->
                     <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close" style="opacity: 1;"></button>
                 </div>
                 <div class="modal-body text-center">
@@ -84,8 +85,8 @@
                         <input type="email" id="perfil-correo" class="form-control mb-2" disabled>
                     </div>
 
-                    <button onclick="guardarPerfil()" class="btn btn-success w-100 mb-3 fw-bold">Guardar Cambios</button>
-                    <button onclick="cambiarPassword()" class="btn btn-warning w-100 mb-4 fw-bold" style="color: #0d3b66;">Cambiar Contraseña</button>
+                    <button id="btnGuardarPerfil" onclick="guardarPerfil()" class="btn w-100 mb-2 fw-bold" style="background-color: #0d3b66; color: #ffffff;">Guardar Cambios</button>
+                    <button onclick="cambiarPassword()" class="btn w-100 mb-4 fw-bold" style="background-color: #d4af37; color: #0d3b66;">Cambiar Contraseña</button>
                     
                     <hr style="border-color: var(--border-color);">
                     
@@ -103,14 +104,16 @@
         </div>
     </div>
 
-    <!-- VENTANITA EMERGENTE (TOAST) -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="toastExito" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="d-flex">
-                <div class="toast-body">
-                    ¡Cambios guardados correctamente!
+    <!-- VENTANITA EMERGENTE (TOAST 3 SEGUNDOS CON CHECK SVG) -->
+    <div class="toast-container position-fixed top-50 start-50 translate-middle p-3" style="z-index: 1090;">
+        <div id="toastMensaje" class="toast align-items-center text-white border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true" style="background-color: #0d3b66; border: 2px solid #d4af37 !important; border-radius: 12px;">
+            <div class="d-flex align-items-center px-3 py-2">
+                <svg id="toastIcono" width="22" height="22" fill="#d4af37" viewBox="0 0 16 16" class="me-2 flex-shrink-0">
+                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                </svg>
+                <div class="toast-body fw-bold p-1" id="toastTexto" style="letter-spacing: 0.3px;">
+                    Cambios guardados
                 </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
         </div>
     </div>
@@ -125,12 +128,39 @@
         document.getElementById('perfil-nombre').value = usuario.NombreCompleto;
         document.getElementById('perfil-telefono').value = usuario.Telefono || '';
         document.getElementById('perfil-correo').value = usuario.CorreoGoogle;
+
+        // HELPER TOAST (3 SEGUNDOS EXACTOS SIN EMOJIS)
+        function mostrarToast(texto, esError = false) {
+            const toastEl = document.getElementById('toastMensaje');
+            const toastTexto = document.getElementById('toastTexto');
+            const toastIcono = document.getElementById('toastIcono');
+
+            if (esError) {
+                toastEl.style.backgroundColor = '#dc3545';
+                toastEl.style.borderColor = '#ffffff';
+                toastIcono.setAttribute('fill', '#ffffff');
+                toastIcono.innerHTML = '<path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>';
+            } else {
+                toastEl.style.backgroundColor = '#0d3b66';
+                toastEl.style.borderColor = '#d4af37';
+                toastIcono.setAttribute('fill', '#d4af37');
+                toastIcono.innerHTML = '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>';
+            }
+
+            toastTexto.innerText = texto;
+            const toast = new bootstrap.Toast(toastEl, { delay: 3000, autohide: true });
+            toast.show();
+        }
         
-        // SOLUCIÓN A LA FOTO: Forzar recarga
+        // CARGAR FOTO AL INICIAR SESIÓN O ACTUALIZAR
         function actualizarFotoUI(base64) {
-            if (base64 && base64 !== "null" && base64.trim() !== "") {
+            const fotoDefault = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+            if (base64 && base64 !== "null" && base64 !== "undefined" && base64.startsWith("data:image")) {
                 document.getElementById('fotoPrincipal').src = base64;
                 document.getElementById('fotoPerfilModal').src = base64;
+            } else {
+                document.getElementById('fotoPrincipal').src = fotoDefault;
+                document.getElementById('fotoPerfilModal').src = fotoDefault;
             }
         }
         actualizarFotoUI(usuario.FotoPerfil);
@@ -146,10 +176,11 @@
             else { document.body.removeAttribute('data-theme'); localStorage.setItem('tema', 'light'); }
         }
 
-        // CÁMARA
+        // CÁMARA Y ASISTENCIA
         let qrScanner = null;
         let tipoRegistro = '';
         function abrirConfig() { cargarRanking(); new bootstrap.Modal(document.getElementById('modalConfig')).show(); }
+        
         function abrirEscaner(tipo) {
             tipoRegistro = tipo;
             document.getElementById('reader').style.display = 'block';
@@ -161,7 +192,7 @@
                         procesarAsistencia(tipoRegistro, decodedText);
                     });
                 }
-            ).catch(err => alert("Error al abrir cámara: " + err));
+            ).catch(err => mostrarToast("Error al abrir cámara: " + err, true));
         }
 
         async function procesarAsistencia(tipo, qrLeido) {
@@ -177,42 +208,80 @@
             }, (error) => { document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS.</div>`; }, { enableHighAccuracy: true });
         }
 
-        // PERFIL Y FOTO
+        // REDIMENSIONAR Y COMPRIMIR FOTO ANTES DE GUARDAR
         function subirFoto(event) {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    actualizarFotoUI(e.target.result); // Actualiza la vista previa al instante
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 250;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxSize) { height *= maxSize / width; width = maxSize; }
+                    } else {
+                        if (height > maxSize) { width *= maxSize / height; height = maxSize; }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const base64Comprimido = canvas.toDataURL('image/jpeg', 0.8);
+                    actualizarFotoUI(base64Comprimido);
                 };
-                reader.readAsDataURL(file);
-            }
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
+        // GUARDAR PERFIL EN BD Y ACTUALIZAR SESIÓN LOCAL
         async function guardarPerfil() {
+            const btn = document.getElementById('btnGuardarPerfil');
             const nombre = document.getElementById('perfil-nombre').value;
             const telefono = document.getElementById('perfil-telefono').value;
-            const fotoSrc = document.getElementById('fotoPerfilModal').src;
+            const fotoActual = document.getElementById('fotoPerfilModal').src;
+            const fotoParaBD = fotoActual.startsWith("data:image") ? fotoActual : null;
 
-            const res = await fetch('/api/actualizar-perfil', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ usuarioID: usuario.UsuarioID, nombre, telefono, foto: fotoSrc })
-            });
-            const data = await res.json();
-            if(data.ok) {
-                // Actualizamos el localStorage
-                usuario.NombreCompleto = nombre;
-                usuario.Telefono = telefono;
-                usuario.FotoPerfil = fotoSrc;
-                localStorage.setItem('usuario', JSON.stringify(usuario));
+            btn.disabled = true;
+            btn.innerText = "Guardando...";
+
+            try {
+                const res = await fetch('/api/actualizar-perfil', {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        usuarioID: usuario.UsuarioID, 
+                        nombre, 
+                        telefono, 
+                        foto: fotoParaBD 
+                    })
+                });
+                const data = await res.json();
                 
-                // Mostrar la ventanita emergente en lugar del alert feo
-                const toast = new bootstrap.Toast(document.getElementById('toastExito'));
-                toast.show();
-                
-                // Refrescamos el nombre arriba por si lo cambió
-                document.getElementById('nombreUsuario').innerText = `Hola, ${nombre}`;
-            } else { alert("Error: " + data.error); }
+                if (data.ok) {
+                    usuario.NombreCompleto = nombre;
+                    usuario.Telefono = telefono;
+                    usuario.FotoPerfil = fotoParaBD;
+                    localStorage.setItem('usuario', JSON.stringify(usuario));
+                    
+                    document.getElementById('nombreUsuario').innerText = `Hola, ${nombre}`;
+                    mostrarToast("Cambios guardados");
+                } else { 
+                    mostrarToast("Error: " + data.error, true); 
+                }
+            } catch (err) {
+                mostrarToast("Error de conexión al guardar", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Guardar Cambios";
+            }
         }
 
         async function cambiarPassword() {
@@ -222,8 +291,12 @@
             if (!nueva) return;
             const res = await fetch('/api/cambiar-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ correo: usuario.CorreoGoogle, passwordActual: actual, passwordNueva: nueva }) });
             const data = await res.json();
-            if (data.ok) { alert("Contraseña actualizada. Inicia sesión de nuevo."); localStorage.removeItem('usuario'); window.location.href = 'login.html'; }
-            else { alert("Error: " + data.error); }
+            if (data.ok) { 
+                mostrarToast("Contraseña actualizada"); 
+                setTimeout(() => { localStorage.removeItem('usuario'); window.location.href = 'login.html'; }, 3000);
+            } else { 
+                mostrarToast("Error: " + data.error, true); 
+            }
         }
 
         async function cargarRanking() {
@@ -231,9 +304,18 @@
             const data = await res.json();
             const lista = document.getElementById('listaRanking');
             lista.innerHTML = '';
+            
+            const coloresMedalla = ['#d4af37', '#adb5bd', '#cd7f32', '#0d3b66'];
+            
             data.data.forEach((user, index) => {
-                let medalla = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🎖️';
-                lista.innerHTML += `<div class="ranking-item d-flex justify-content-between align-items-center"><div><span class="me-2">${medalla}</span> ${user.NombreCompleto}</div><span class="badge bg-success">${user.Puntuales} Puntuales</span></div>`;
+                const color = coloresMedalla[index] || coloresMedalla[3];
+                const iconoSVG = `<svg width="18" height="18" fill="${color}" viewBox="0 0 16 16" class="me-2"><path d="M9.669.864 8 0 6.331.864l-1.858.282-.842 1.68-1.337 1.32L2.6 6l-.306 1.854 1.337 1.32.842 1.68 1.858.282L8 12l1.669-.864 1.858-.282.842-1.68 1.337-1.32L13.4 6l.306-1.854-1.337-1.32-.842-1.68L9.669.864zm1.196 1.193.684 1.365 1.086 1.072L12.387 6l.248 1.506-1.086 1.072-.684 1.365-1.51.229L8 10.874l-1.355-.702-1.51-.229-.684-1.365-1.086-1.072L3.614 6l-.25-1.506 1.087-1.072.684-1.365 1.51-.229L8 1.126l1.356.702 1.509.229z"/><path d="M4 11.794V16l4-1 4 1v-4.206l-2.018.306L8 13.126 6.018 12.1 4 11.794z"/></svg>`;
+                
+                lista.innerHTML += `
+                    <div class="ranking-item d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center fw-semibold">${iconoSVG} ${user.NombreCompleto}</div>
+                        <span class="badge" style="background-color: #0d3b66; color: #d4af37;">${user.Puntuales} Puntuales</span>
+                    </div>`;
             });
         }
 

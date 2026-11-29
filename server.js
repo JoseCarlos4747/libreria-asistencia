@@ -292,14 +292,26 @@ app.post('/api/actualizar-perfil', async (req, res) => {
     const { usuarioID, nombre, telefono, foto } = req.body;
     try {
         const pool = await sql.connect(config);
-        await pool.request()
-            .input('id', sql.Int, usuarioID)
-            .input('nombre', sql.NVarChar, nombre)
-            .input('telefono', sql.VarChar, telefono)
-            .input('foto', sql.NVarChar(sql.MAX), foto)
-            .query('UPDATE Usuarios SET NombreCompleto = @nombre, Telefono = @telefono, FotoPerfil = @foto WHERE UsuarioID = @id');
-        res.json({ ok: true });
+        const result = await pool.request()
+            .input('id', sql.Int, parseInt(usuarioID))
+            .input('nombre', sql.NVarChar(150), nombre)
+            .input('telefono', sql.VarChar(15), telefono)
+            .input('foto', sql.NVarChar(sql.MAX), foto || null)
+            .query(`
+                UPDATE Usuarios 
+                SET NombreCompleto = @nombre, 
+                    Telefono = @telefono, 
+                    FotoPerfil = @foto 
+                WHERE UsuarioID = @id
+            `);
+
+        if (result.rowsAffected[0] === 0) {
+            return res.status(404).json({ ok: false, error: 'Usuario no encontrado en la base de datos.' });
+        }
+
+        res.json({ ok: true, fotoGuardada: foto || null });
     } catch (err) { 
+        console.error('Error al actualizar perfil:', err);
         res.status(500).json({ ok: false, error: err.message }); 
     }
 });

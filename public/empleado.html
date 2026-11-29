@@ -4,61 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>App Empleado - Librería Uni</title>
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Iconos Oficiales FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        /* Variables para Modo Claro/Oscuro */
+        :root { --bg-color: #f4f6f9; --text-color: #0d3b66; --card-bg: #ffffff; --nav-bg: #0d3b66; --border-color: #0d3b66; }
+        [data-theme="dark"] { --bg-color: #121212; --text-color: #ffffff; --card-bg: #1e1e1e; --nav-bg: #000000; --border-color: #d4af37; }
         
-        /* Barra superior azul con borde dorado */
-        .navbar-custom { background-color: #0d3b66; border-bottom: 3px solid #d4af37; }
-        .navbar-brand { color: #ffffff !important; font-weight: bold; letter-spacing: 1px; }
+        body { background-color: var(--bg-color); color: var(--text-color); transition: 0.3s; font-family: 'Segoe UI', sans-serif; }
+        .navbar-custom { background-color: var(--nav-bg); border-bottom: 3px solid #d4af37; }
+        .navbar-brand { color: #ffffff !important; font-weight: bold; }
         
-        /* Tarjeta principal */
-        .card-custom { border-radius: 15px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-        .titulo-secundario { color: #0d3b66; font-weight: 700; }
+        .card-custom { background-color: var(--card-bg); border-radius: 15px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.1); color: var(--text-color); }
         
-        /* Botón de Entrada (Azul con letras blancas/doradas) */
-        .btn-entrada { 
-            background-color: #0d3b66; 
-            color: #ffffff; 
-            border: 2px solid #0d3b66; 
-            padding: 18px; 
-            border-radius: 12px; 
-            font-weight: 600; 
-            font-size: 1.1rem; 
-            transition: all 0.3s ease; 
-        }
-        .btn-entrada:hover { 
-            background-color: #092a4a; 
-            color: #d4af37; 
-            transform: translateY(-2px); 
-        }
-        
-        /* Botón de Salida (Blanco con borde azul) */
-        .btn-salida { 
-            background-color: #ffffff; 
-            color: #0d3b66; 
-            border: 2px solid #0d3b66; 
-            padding: 18px; 
-            border-radius: 12px; 
-            font-weight: 600; 
-            font-size: 1.1rem; 
-            transition: all 0.3s ease; 
-        }
-        .btn-salida:hover { 
-            background-color: #f0f4f8; 
-            transform: translateY(-2px); 
-        }
-        
-        /* Botón de configuración */
-        .btn-config { color: #d4af37; border: 1px solid #d4af37; background: transparent; transition: 0.3s; }
+        .btn-entrada { background-color: #0d3b66; color: #ffffff; border: 2px solid #0d3b66; padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
+        .btn-entrada:hover { background-color: #092a4a; color: #d4af37; }
+        .btn-salida { background-color: transparent; color: var(--text-color); border: 2px solid var(--border-color); padding: 18px; border-radius: 12px; font-weight: 600; transition: 0.3s; }
+        .btn-salida:hover { background-color: rgba(0,0,0,0.05); }
+        [data-theme="dark"] .btn-salida:hover { background-color: rgba(255,255,255,0.1); }
+
+        .btn-config { color: #d4af37; border: 1px solid #d4af37; background: transparent; }
         .btn-config:hover { background: #d4af37; color: #0d3b66; }
+        
+        .profile-pic { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #d4af37; margin-bottom: 15px; }
+        .ranking-item { border-bottom: 1px solid rgba(0,0,0,0.1); padding: 10px 0; }
+        [data-theme="dark"] .ranking-item { border-bottom: 1px solid rgba(255,255,255,0.1); }
     </style>
 </head>
 <body>
-    <!-- Barra superior -->
+    <!-- Navbar -->
     <nav class="navbar navbar-dark navbar-custom mb-4">
         <div class="container-fluid justify-content-between">
             <span class="navbar-brand mb-0 h1"><i class="fa-solid fa-book-open me-2"></i>Librería Uni</span>
@@ -67,69 +41,114 @@
     </nav>
 
     <div class="container text-center">
-        <!-- Nombre del usuario -->
-        <h4 id="nombreUsuario" class="mb-4 fw-bold" style="color: #0d3b66;">Cargando...</h4>
+        <!-- Foto de perfil pequeña -->
+        <img id="fotoPrincipal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="rounded-circle mb-2" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #d4af37;">
+        <h4 id="nombreUsuario" class="mb-4 fw-bold">Cargando...</h4>
         
         <div class="card card-custom mx-auto" style="max-width: 400px;">
             <div class="card-body p-4">
-                <h5 class="titulo-secundario mb-4">Mi Asistencia de Hoy</h5>
-                
+                <h5 class="mb-4 fw-bold">Mi Asistencia de Hoy</h5>
                 <div class="d-grid gap-3">
-                    <!-- Botón de Entrada -->
-                    <button onclick="abrirEscaner('entrada')" class="btn btn-entrada shadow-sm">
-                        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> MARCAR ENTRADA
-                    </button>
-                    
-                    <!-- Botón de Salida -->
-                    <button onclick="abrirEscaner('salida')" class="btn btn-salida shadow-sm">
-                        <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> MARCAR SALIDA
-                    </button>
+                    <button onclick="abrirEscaner('entrada')" class="btn btn-entrada shadow-sm"><i class="fa-solid fa-arrow-right-to-bracket me-2"></i> MARCAR ENTRADA</button>
+                    <button onclick="abrirEscaner('salida')" class="btn btn-salida shadow-sm"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> MARCAR SALIDA</button>
                 </div>
-                
-                <!-- Contenedor del escáner QR -->
                 <div id="reader" style="width:100%; display:none; margin-top: 15px; border-radius: 10px; overflow: hidden;"></div>
                 <div id="mensaje" class="mt-4"></div>
             </div>
         </div>
-        
         <button onclick="logout()" class="btn btn-outline-secondary mt-4 btn-sm" style="border-radius: 20px;">Cerrar Sesión</button>
     </div>
 
-    <!-- Modal de Configuración -->
+    <!-- MODAL DE CONFIGURACIÓN COMPLETO -->
     <div class="modal fade" id="modalConfig" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content" style="border-radius: 15px; overflow: hidden;">
-                <div class="modal-header" style="background-color: #0d3b66; color: white;">
-                    <h5 class="modal-title"><i class="fa-solid fa-user-gear me-2"></i>Mi Perfil</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content" style="border-radius: 15px; background-color: var(--card-bg); color: var(--text-color);">
+                <div class="modal-header" style="border-bottom: 1px solid var(--border-color);">
+                    <h5 class="modal-title fw-bold">Mi Perfil y Ajustes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
                 </div>
-                <div class="modal-body text-center p-4">
-                    <i class="fa-solid fa-circle-user mb-3" style="font-size: 4rem; color: #d4af37;"></i>
-                    <p class="mb-1"><strong>Correo:</strong> <span id="cfg-correo"></span></p>
-                    <p class="mb-4"><strong>DNI:</strong> <span id="cfg-dni"></span></p>
-                    <button onclick="cambiarPassword()" class="btn btn-warning w-100 fw-bold" style="color: #0d3b66; border-radius: 10px;">
-                        <i class="fa-solid fa-key me-2"></i>Cambiar Contraseña
-                    </button>
+                <div class="modal-body text-center">
+                    
+                    <!-- Foto de Perfil -->
+                    <img id="fotoPerfilModal" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-pic">
+                    <input type="file" id="inputFoto" class="form-control form-control-sm mb-3" accept="image/*" onchange="subirFoto(event)">
+                    
+                    <!-- Campos Editables -->
+                    <div class="text-start mb-3">
+                        <label class="small fw-bold">Nombre Completo</label>
+                        <input type="text" id="perfil-nombre" class="form-control mb-2">
+                        
+                        <label class="small fw-bold">Teléfono</label>
+                        <input type="text" id="perfil-telefono" class="form-control mb-2">
+                        
+                        <label class="small fw-bold">Correo (No editable)</label>
+                        <input type="email" id="perfil-correo" class="form-control mb-2" disabled>
+                    </div>
+
+                    <button onclick="guardarPerfil()" class="btn btn-success w-100 mb-3 fw-bold"><i class="fa-solid fa-floppy-disk me-2"></i>Guardar Cambios</button>
+                    <button onclick="cambiarPassword()" class="btn btn-warning w-100 mb-4 fw-bold" style="color: #0d3b66;"><i class="fa-solid fa-key me-2"></i>Cambiar Contraseña</button>
+                    
+                    <hr>
+                    
+                    <!-- Modo Claro / Oscuro -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold"><i class="fa-solid fa-moon me-2"></i>Modo Oscuro</span>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="switchTema" onchange="cambiarTema()">
+                        </div>
+                    </div>
+
+                    <!-- Ranking -->
+                    <h6 class="fw-bold text-start mb-3"><i class="fa-solid fa-trophy text-warning me-2"></i>Ranking de Puntualidad</h6>
+                    <div id="listaRanking" class="text-start">
+                        <!-- Se llena por JS -->
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script>
+        // 1. INICIALIZAR USUARIO Y TEMA
         const usuario = JSON.parse(localStorage.getItem('usuario'));
         if (!usuario || usuario.Rol !== 'Empleado') window.location.href = 'login.html';
-        
-        document.getElementById('nombreUsuario').innerText = `Hola, ${usuario.NombreCompleto}`;
-        document.getElementById('cfg-correo').innerText = usuario.CorreoGoogle;
-        document.getElementById('cfg-dni').innerText = usuario.DNI || 'No registrado';
 
+        document.getElementById('nombreUsuario').innerText = `Hola, ${usuario.NombreCompleto}`;
+        document.getElementById('perfil-nombre').value = usuario.NombreCompleto;
+        document.getElementById('perfil-telefono').value = usuario.Telefono || '';
+        document.getElementById('perfil-correo').value = usuario.CorreoGoogle;
+        
+        // Cargar foto si existe
+        if (usuario.FotoPerfil) {
+            document.getElementById('fotoPrincipal').src = usuario.FotoPerfil;
+            document.getElementById('fotoPerfilModal').src = usuario.FotoPerfil;
+        }
+
+        // Cargar Tema guardado
+        if (localStorage.getItem('tema') === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            document.getElementById('switchTema').checked = true;
+        }
+
+        function cambiarTema() {
+            const isDark = document.getElementById('switchTema').checked;
+            if (isDark) {
+                document.body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('tema', 'dark');
+            } else {
+                document.body.removeAttribute('data-theme');
+                localStorage.setItem('tema', 'light');
+            }
+        }
+
+        // 2. CÁMARA Y GPS
         let qrScanner = null;
         let tipoRegistro = '';
 
         function abrirConfig() {
+            cargarRanking(); // Cargar ranking cada vez que abre
             new bootstrap.Modal(document.getElementById('modalConfig')).show();
         }
 
@@ -151,40 +170,57 @@
         }
 
         async function procesarAsistencia(tipo, qrLeido) {
-            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info"><i class="fa-solid fa-spinner fa-spin me-2"></i>Validando ubicación GPS...</div>`;
-            
-            if (!navigator.geolocation) {
-                return document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Tu celular no soporta GPS.</div>`;
-            }
-
+            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info"><i class="fa-solid fa-spinner fa-spin me-2"></i>Validando GPS...</div>`;
             navigator.geolocation.getCurrentPosition(async (position) => {
-                const lat = position.coords.latitude;
-                const lon = position.coords.longitude;
-
                 const res = await fetch(`/api/${tipo}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        usuarioID: usuario.UsuarioID, 
-                        sucursalID: usuario.SucursalID, 
-                        codigoQR: qrLeido, 
-                        lat: lat, 
-                        lon: lon,
-                        modoDemo: true 
-                    })
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuarioID: usuario.UsuarioID, sucursalID: usuario.SucursalID, codigoQR: qrLeido, lat: position.coords.latitude, lon: position.coords.longitude, modoDemo: true })
                 });
                 const data = await res.json();
-                
                 if(data.ok) {
                     document.getElementById('mensaje').innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-circle-check me-2"></i>${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
                 } else {
                     document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Error: ${data.error}</div>`;
                 }
             }, (error) => {
-                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el acceso al GPS para marcar.</div>`;
+                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS.</div>`;
             }, { enableHighAccuracy: true });
         }
 
+        // 3. ACTUALIZAR PERFIL (NOMBRE, TELEFONO, FOTO)
+        function subirFoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Vista previa en Base64 (en un sistema real se sube a un servidor)
+                    document.getElementById('fotoPerfilModal').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function guardarPerfil() {
+            const nombre = document.getElementById('perfil-nombre').value;
+            const telefono = document.getElementById('perfil-telefono').value;
+            const fotoSrc = document.getElementById('fotoPerfilModal').src;
+
+            const res = await fetch('/api/actualizar-perfil', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuarioID: usuario.UsuarioID, nombre, telefono, foto: fotoSrc })
+            });
+            const data = await res.json();
+            if(data.ok) {
+                alert("Perfil actualizado correctamente.");
+                usuario.NombreCompleto = nombre;
+                usuario.Telefono = telefono;
+                usuario.FotoPerfil = fotoSrc;
+                localStorage.setItem('usuario', JSON.stringify(usuario));
+                window.location.reload();
+            } else { alert("Error: " + data.error); }
+        }
+
+        // 4. CAMBIAR CONTRASEÑA
         async function cambiarPassword() {
             const actual = prompt("Ingresa tu contraseña actual:");
             if (!actual) return;
@@ -196,20 +232,31 @@
                 body: JSON.stringify({ correo: usuario.CorreoGoogle, passwordActual: actual, passwordNueva: nueva })
             });
             const data = await res.json();
-            
             if (data.ok) {
-                alert("¡Contraseña actualizada con éxito! Por seguridad, vuelve a iniciar sesión.");
-                localStorage.removeItem('usuario');
-                window.location.href = 'login.html';
-            } else {
-                alert("Error: " + data.error);
-            }
+                alert("Contraseña actualizada. Inicia sesión de nuevo.");
+                localStorage.removeItem('usuario'); window.location.href = 'login.html';
+            } else { alert("Error: " + data.error); }
         }
 
-        function logout() { 
-            localStorage.removeItem('usuario'); 
-            window.location.href = 'login.html'; 
+        // 5. CARGAR RANKING
+        async function cargarRanking() {
+            const res = await fetch('/api/ranking');
+            const data = await res.json();
+            const lista = document.getElementById('listaRanking');
+            lista.innerHTML = '';
+            
+            data.data.forEach((user, index) => {
+                let medalla = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🎖️';
+                lista.innerHTML += `
+                    <div class="ranking-item d-flex justify-content-between align-items-center">
+                        <div><span class="me-2">${medalla}</span> ${user.NombreCompleto}</div>
+                        <span class="badge bg-success">${user.Puntuales} Puntuales</span>
+                    </div>
+                `;
+            });
         }
+
+        function logout() { localStorage.removeItem('usuario'); window.location.href = 'login.html'; }
     </script>
 </body>
 </html>

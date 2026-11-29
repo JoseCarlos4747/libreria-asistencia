@@ -272,5 +272,37 @@ function calcularDistancia(lat1, lon1, lat2, lon2) {
     return R * c; // Devuelve la distancia en metros
 }
 
+// RUTA PARA ACTUALIZAR PERFIL (Foto, Nombre, Teléfono)
+app.post('/api/actualizar-perfil', async (req, res) => {
+    const { usuarioID, nombre, telefono, foto } = req.body;
+    try {
+        const pool = await sql.connect(config);
+        await pool.request()
+            .input('id', sql.Int, usuarioID)
+            .input('nombre', sql.NVarChar, nombre)
+            .input('telefono', sql.VarChar, telefono)
+            .input('foto', sql.NVarChar, foto)
+            .query('UPDATE Usuarios SET NombreCompleto = @nombre, Telefono = @telefono, FotoPerfil = @foto WHERE UsuarioID = @id');
+        res.json({ ok: true });
+    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+});
+
+// RUTA PARA EL RANKING DE PUNTUALIDAD
+app.get('/api/ranking', async (req, res) => {
+    try {
+        const pool = await sql.connect(config);
+        const result = await pool.request().query(`
+            SELECT U.NombreCompleto, 
+                   COUNT(CASE WHEN A.EstadoEntrada = 'Puntual' THEN 1 END) AS Puntuales
+            FROM Usuarios U
+            LEFT JOIN Asistencias A ON U.UsuarioID = A.UsuarioID
+            WHERE U.Rol = 'Empleado'
+            GROUP BY U.NombreCompleto
+            ORDER BY Puntuales DESC
+        `);
+        res.json({ ok: true, data: result.recordset });
+    } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+});
+
 const port = process.env.PORT || 3000;
 app.listen(port, '0.0.0.0', () => console.log(`Servidor en puerto ${port}`));

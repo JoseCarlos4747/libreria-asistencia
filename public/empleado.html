@@ -3,66 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App Empleado</title>
+    <title>App Empleado - Librería Uni</title>
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <!-- Iconos Oficiales FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background-color: #f4f6f9; }
-        .navbar-custom { background-color: #1a1a1a; border-bottom: 3px solid #d4af37; }
-        .navbar-brand { color: #d4af37 !important; font-weight: bold; }
-        .btn-verde { background-color: #198754; color: white; border: none; font-size: 1.2rem; padding: 20px; border-radius: 15px; transition: 0.3s; }
-        .btn-rojo { background-color: #dc3545; color: white; border: none; font-size: 1.2rem; padding: 20px; border-radius: 15px; transition: 0.3s; }
-        .btn-verde:hover, .btn-rojo:hover { transform: scale(1.02); }
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Barra superior azul con borde dorado */
+        .navbar-custom { background-color: #0d3b66; border-bottom: 3px solid #d4af37; }
+        .navbar-brand { color: #ffffff !important; font-weight: bold; letter-spacing: 1px; }
+        
+        /* Tarjeta principal */
+        .card-custom { border-radius: 15px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .titulo-secundario { color: #0d3b66; font-weight: 700; }
+        
+        /* Botón de Entrada (Azul con letras blancas/doradas) */
+        .btn-entrada { 
+            background-color: #0d3b66; 
+            color: #ffffff; 
+            border: 2px solid #0d3b66; 
+            padding: 18px; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            font-size: 1.1rem; 
+            transition: all 0.3s ease; 
+        }
+        .btn-entrada:hover { 
+            background-color: #092a4a; 
+            color: #d4af37; 
+            transform: translateY(-2px); 
+        }
+        
+        /* Botón de Salida (Blanco con borde azul) */
+        .btn-salida { 
+            background-color: #ffffff; 
+            color: #0d3b66; 
+            border: 2px solid #0d3b66; 
+            padding: 18px; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            font-size: 1.1rem; 
+            transition: all 0.3s ease; 
+        }
+        .btn-salida:hover { 
+            background-color: #f0f4f8; 
+            transform: translateY(-2px); 
+        }
+        
+        /* Botón de configuración */
+        .btn-config { color: #d4af37; border: 1px solid #d4af37; background: transparent; transition: 0.3s; }
+        .btn-config:hover { background: #d4af37; color: #0d3b66; }
     </style>
 </head>
 <body>
+    <!-- Barra superior -->
     <nav class="navbar navbar-dark navbar-custom mb-4">
         <div class="container-fluid justify-content-between">
-            <span class="navbar-brand mb-0 h1">Librería Uni</span>
-            <button onclick="abrirConfig()" class="btn btn-outline-light btn-sm">⚙️</button>
+            <span class="navbar-brand mb-0 h1"><i class="fa-solid fa-book-open me-2"></i>Librería Uni</span>
+            <button onclick="abrirConfig()" class="btn btn-config btn-sm"><i class="fa-solid fa-gear"></i></button>
         </div>
     </nav>
 
     <div class="container text-center">
-        <h4 id="nombreUsuario" class="mb-4 fw-bold text-dark">Cargando...</h4>
+        <!-- Nombre del usuario -->
+        <h4 id="nombreUsuario" class="mb-4 fw-bold" style="color: #0d3b66;">Cargando...</h4>
         
-        <div class="card shadow-lg border-0 mx-auto" style="max-width: 400px; border-radius: 15px;">
+        <div class="card card-custom mx-auto" style="max-width: 400px;">
             <div class="card-body p-4">
-                <h5 class="text-muted mb-4">Mi Asistencia de Hoy</h5>
+                <h5 class="titulo-secundario mb-4">Mi Asistencia de Hoy</h5>
+                
                 <div class="d-grid gap-3">
-                    <button onclick="abrirEscaner('entrada')" class="btn btn-verde shadow-sm">📷 ESCANEAR QR (ENTRADA)</button>
-                    <button onclick="abrirEscaner('salida')" class="btn btn-rojo shadow-sm">📷 ESCANEAR QR (SALIDA)</button>
+                    <!-- Botón de Entrada -->
+                    <button onclick="abrirEscaner('entrada')" class="btn btn-entrada shadow-sm">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> MARCAR ENTRADA
+                    </button>
+                    
+                    <!-- Botón de Salida -->
+                    <button onclick="abrirEscaner('salida')" class="btn btn-salida shadow-sm">
+                        <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> MARCAR SALIDA
+                    </button>
                 </div>
-                <div id="reader" style="width:100%; display:none; margin-top: 15px;"></div>
+                
+                <!-- Contenedor del escáner QR -->
+                <div id="reader" style="width:100%; display:none; margin-top: 15px; border-radius: 10px; overflow: hidden;"></div>
                 <div id="mensaje" class="mt-4"></div>
             </div>
         </div>
         
-        <button onclick="logout()" class="btn btn-outline-dark mt-4 btn-sm">Cerrar Sesión</button>
+        <button onclick="logout()" class="btn btn-outline-secondary mt-4 btn-sm" style="border-radius: 20px;">Cerrar Sesión</button>
     </div>
 
     <!-- Modal de Configuración -->
     <div class="modal fade" id="modalConfig" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header"><h5 class="modal-title">Configuración</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-                <div class="modal-body text-center">
-                    <p><strong>Correo:</strong> <span id="cfg-correo"></span></p>
-                    <p><strong>DNI:</strong> <span id="cfg-dni"></span></p>
-                    <button onclick="cambiarPassword()" class="btn btn-warning w-100">Cambiar Contraseña</button>
+            <div class="modal-content" style="border-radius: 15px; overflow: hidden;">
+                <div class="modal-header" style="background-color: #0d3b66; color: white;">
+                    <h5 class="modal-title"><i class="fa-solid fa-user-gear me-2"></i>Mi Perfil</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <i class="fa-solid fa-circle-user mb-3" style="font-size: 4rem; color: #d4af37;"></i>
+                    <p class="mb-1"><strong>Correo:</strong> <span id="cfg-correo"></span></p>
+                    <p class="mb-4"><strong>DNI:</strong> <span id="cfg-dni"></span></p>
+                    <button onclick="cambiarPassword()" class="btn btn-warning w-100 fw-bold" style="color: #0d3b66; border-radius: 10px;">
+                        <i class="fa-solid fa-key me-2"></i>Cambiar Contraseña
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
     <script>
         const usuario = JSON.parse(localStorage.getItem('usuario'));
         if (!usuario || usuario.Rol !== 'Empleado') window.location.href = 'login.html';
-        document.getElementById('nombreUsuario').innerText = `Hola, ${usuario.NombreCompleto}`;
         
-        // Llenar configuración
+        document.getElementById('nombreUsuario').innerText = `Hola, ${usuario.NombreCompleto}`;
         document.getElementById('cfg-correo').innerText = usuario.CorreoGoogle;
         document.getElementById('cfg-dni').innerText = usuario.DNI || 'No registrado';
 
@@ -87,14 +147,14 @@
                         procesarAsistencia(tipoRegistro, decodedText);
                     });
                 }
-            ).catch(err => alert("Error cámara: " + err));
+            ).catch(err => alert("Error al abrir cámara: " + err));
         }
 
         async function procesarAsistencia(tipo, qrLeido) {
-            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info">Obteniendo GPS...</div>`;
+            document.getElementById('mensaje').innerHTML = `<div class="alert alert-info"><i class="fa-solid fa-spinner fa-spin me-2"></i>Validando ubicación GPS...</div>`;
             
             if (!navigator.geolocation) {
-                return document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Celular sin GPS.</div>`;
+                return document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Tu celular no soporta GPS.</div>`;
             }
 
             navigator.geolocation.getCurrentPosition(async (position) => {
@@ -116,12 +176,12 @@
                 const data = await res.json();
                 
                 if(data.ok) {
-                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
+                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-circle-check me-2"></i>${data.mensaje} a las ${data.hora} (${data.estado})</div>`;
                 } else {
-                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+                    document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Error: ${data.error}</div>`;
                 }
             }, (error) => {
-                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el GPS para marcar.</div>`;
+                document.getElementById('mensaje').innerHTML = `<div class="alert alert-danger">Debes permitir el acceso al GPS para marcar.</div>`;
             }, { enableHighAccuracy: true });
         }
 
@@ -136,10 +196,20 @@
                 body: JSON.stringify({ correo: usuario.CorreoGoogle, passwordActual: actual, passwordNueva: nueva })
             });
             const data = await res.json();
-            alert(data.ok ? data.mensaje : "Error: " + data.error);
+            
+            if (data.ok) {
+                alert("¡Contraseña actualizada con éxito! Por seguridad, vuelve a iniciar sesión.");
+                localStorage.removeItem('usuario');
+                window.location.href = 'login.html';
+            } else {
+                alert("Error: " + data.error);
+            }
         }
 
-        function logout() { localStorage.removeItem('usuario'); window.location.href = 'login.html'; }
+        function logout() { 
+            localStorage.removeItem('usuario'); 
+            window.location.href = 'login.html'; 
+        }
     </script>
 </body>
 </html>

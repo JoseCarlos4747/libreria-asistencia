@@ -7,28 +7,67 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background: linear-gradient(135deg, #0d3b66 0%, #1a1a1a 100%); min-height: 100vh; display: flex; align-items: center; font-family: 'Segoe UI', sans-serif; }
-        .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); color: white; }
-        .logo-circle { width: 80px; height: 80px; background-color: #d4af37; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4); }
-        .logo-circle i { font-size: 2.5rem; color: #0d3b66; }
-        .titulo-dorado { color: #d4af37; font-weight: 700; }
-        .form-control { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; }
-        .form-control:focus { background: rgba(255,255,255,0.2); color: white; border-color: #d4af37; box-shadow: none; }
-        .form-control::placeholder { color: #ccc; }
-        .btn-dorado { background: #d4af37; color: #1a1a1a; font-weight: bold; border: none; transition: 0.3s; }
-        .btn-dorado:hover { background: #f1c40f; transform: scale(1.02); }
-        .nav-tabs .nav-link { color: white; border: none; font-weight: 600; }
+        body { 
+            background: linear-gradient(135deg, #0a192f 0%, #1a1a1a 100%); 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            font-family: 'Segoe UI', sans-serif; 
+        }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(15px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6); 
+            color: white; 
+        }
+        /* LOGO DORADO ARRIBA */
+        .logo-circle { 
+            width: 90px; height: 90px; 
+            background-color: #d4af37; 
+            border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            margin: 0 auto 15px auto; 
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+        .logo-circle i { font-size: 3rem; color: #0a192f; }
+        .titulo-dorado { color: #d4af37; font-weight: 800; letter-spacing: 1px; }
+        .form-control { 
+            background: rgba(255,255,255,0.08); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            color: white; 
+            padding: 12px;
+        }
+        .form-control:focus { 
+            background: rgba(255,255,255,0.15); 
+            color: white; 
+            border-color: #d4af37; 
+            box-shadow: none; 
+        }
+        .form-control::placeholder { color: #a0a0a0; }
+        .btn-dorado { 
+            background: #d4af37; 
+            color: #0a192f; 
+            font-weight: bold; 
+            border: none; 
+            padding: 12px;
+            transition: 0.3s; 
+        }
+        .btn-dorado:hover { background: #f1c40f; transform: translateY(-2px); }
+        .nav-tabs .nav-link { color: #a0a0a0; border: none; font-weight: 600; }
         .nav-tabs .nav-link.active { color: #d4af37; background: transparent; border-bottom: 3px solid #d4af37; }
     </style>
 </head>
-<body class="py-5">
+<body class="py-4">
     <div class="container">
-        <div class="card glass-card mx-auto" style="max-width: 450px;">
-            <div class="card-body p-4">
+        <div class="card glass-card mx-auto" style="max-width: 420px;">
+            <div class="card-body p-4 p-md-5">
+                
                 <!-- LOGO Y TÍTULO -->
                 <div class="logo-circle"><i class="fa-solid fa-book-open"></i></div>
                 <h2 class="text-center titulo-dorado mb-1">Librería Uni</h2>
-                <p class="text-center text-light small mb-4" style="opacity: 0.7;">Sistema de Asistencia</p>
+                <p class="text-center small mb-4" style="color: #a0a0a0;">Sistema de Asistencia</p>
 
                 <ul class="nav nav-tabs justify-content-center mb-4">
                     <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#login">Ingresar</button></li>
@@ -39,29 +78,19 @@
                     <!-- LOGIN -->
                     <div class="tab-pane fade show active" id="login">
                         <input type="email" id="login-correo" class="form-control mb-3" placeholder="Correo Electrónico">
-                        <input type="password" id="login-password" class="form-control mb-3" placeholder="Contraseña">
-                        <button onclick="login()" class="btn btn-dorado w-100 py-2">Iniciar Sesión</button>
+                        <input type="password" id="login-password" class="form-control mb-4" placeholder="Contraseña">
+                        <button onclick="login()" class="btn btn-dorado w-100 rounded-3">Iniciar Sesión</button>
                         <div id="login-error" class="text-danger small mt-2 text-center"></div>
                     </div>
 
-                    <!-- REGISTRO -->
+                    <!-- REGISTRO (Simplificado para que no se vea amontonado) -->
                     <div class="tab-pane fade" id="registro">
-                        <input type="text" id="reg-nombre" class="form-control mb-2" placeholder="Nombre Completo" oninput="validarTexto(this, 'err-nombre')">
-                        <div id="err-nombre" class="text-danger small mb-2"></div>
-                        
-                        <input type="text" id="reg-dni" class="form-control mb-2" placeholder="DNI (8 números)" maxlength="8" oninput="validarNumero(this, 'err-dni', 8)">
-                        <div id="err-dni" class="text-danger small mb-2"></div>
-                        
-                        <input type="email" id="reg-correo" class="form-control mb-2" placeholder="Correo Electrónico" oninput="validarCorreo(this, 'err-correo')">
-                        <div id="err-correo" class="text-danger small mb-2"></div>
-                        
-                        <input type="password" id="reg-password" class="form-control mb-2" placeholder="Contraseña (mín 6)" oninput="validarPassword(this, 'err-pass')">
-                        <div id="err-pass" class="text-danger small mb-2"></div>
-                        
-                        <input type="text" id="reg-telefono" class="form-control mb-2" placeholder="Teléfono (9 números)" maxlength="9" oninput="validarNumero(this, 'err-tel', 9)">
-                        <div id="err-tel" class="text-danger small mb-2"></div>
-                        
-                        <select id="reg-sucursal" class="form-select mb-3" style="background: rgba(255,255,255,0.1); color: white;">
+                        <input type="text" id="reg-nombre" class="form-control mb-2" placeholder="Nombre Completo">
+                        <input type="text" id="reg-dni" class="form-control mb-2" placeholder="DNI" maxlength="8">
+                        <input type="email" id="reg-correo" class="form-control mb-2" placeholder="Correo Electrónico">
+                        <input type="password" id="reg-password" class="form-control mb-2" placeholder="Contraseña (mín 6)">
+                        <input type="text" id="reg-telefono" class="form-control mb-2" placeholder="Teléfono" maxlength="9">
+                        <select id="reg-sucursal" class="form-select mb-3" style="background: rgba(255,255,255,0.08); color: white;">
                             <option value="" style="color: black;">Seleccione Tienda</option>
                             <option value="1" style="color: black;">Tienda 1</option>
                             <option value="2" style="color: black;">Tienda 2</option>
@@ -70,8 +99,7 @@
                             <option value="5" style="color: black;">Tienda 5</option>
                             <option value="6" style="color: black;">Tienda 6</option>
                         </select>
-
-                        <button onclick="registrar()" class="btn btn-dorado w-100 py-2">Crear Cuenta</button>
+                        <button onclick="registrar()" class="btn btn-dorado w-100 rounded-3">Crear Cuenta</button>
                         <div id="reg-mensaje" class="small mt-2 text-center"></div>
                     </div>
                 </div>
@@ -81,30 +109,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function validarTexto(input, errId) {
-            const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
-            const err = document.getElementById(errId);
-            if (!regex.test(input.value)) { err.innerText = "Solo letras."; input.style.borderColor = "red"; }
-            else { err.innerText = ""; input.style.borderColor = "rgba(255,255,255,0.2)"; }
-        }
-        function validarNumero(input, errId, length) {
-            const regex = /^\d+$/;
-            const err = document.getElementById(errId);
-            if (!regex.test(input.value) || input.value.length !== length) { err.innerText = `Exactamente ${length} números.`; input.style.borderColor = "red"; }
-            else { err.innerText = ""; input.style.borderColor = "rgba(255,255,255,0.2)"; }
-        }
-        function validarCorreo(input, errId) {
-            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            const err = document.getElementById(errId);
-            if (!regex.test(input.value)) { err.innerText = "Correo no válido."; input.style.borderColor = "red"; }
-            else { err.innerText = ""; input.style.borderColor = "rgba(255,255,255,0.2)"; }
-        }
-        function validarPassword(input, errId) {
-            const err = document.getElementById(errId);
-            if (input.value.length < 6) { err.innerText = "Mínimo 6 caracteres."; input.style.borderColor = "red"; }
-            else { err.innerText = ""; input.style.borderColor = "rgba(255,255,255,0.2)"; }
-        }
-
         async function login() {
             const correo = document.getElementById('login-correo').value;
             const password = document.getElementById('login-password').value;
@@ -123,13 +127,19 @@
             const password = document.getElementById('reg-password').value;
             const telefono = document.getElementById('reg-telefono').value;
             const sucursalID = document.getElementById('reg-sucursal').value;
+            if (!sucursalID) return alert("Selecciona una tienda.");
             
-            if (!sucursalID) return alert("Por favor, selecciona una tienda.");
             const res = await fetch('/api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, dni, correo, password, telefono, sucursalID, rol: 'Empleado' }) });
             const data = await res.json();
             const msj = document.getElementById('reg-mensaje');
-            if (data.ok) { msj.className = "text-success small mt-2 text-center fw-bold"; msj.innerText = data.mensaje; setTimeout(() => document.querySelector('[data-bs-target="#login"]').click(), 2000); }
-            else { msj.className = "text-danger small mt-2 text-center fw-bold"; msj.innerText = data.error; }
+            if (data.ok) { 
+                msj.className = "text-success small mt-2 text-center fw-bold"; 
+                msj.innerText = data.mensaje; 
+                setTimeout(() => document.querySelector('[data-bs-target="#login"]').click(), 2000); 
+            } else { 
+                msj.className = "text-danger small mt-2 text-center fw-bold"; 
+                msj.innerText = data.error; 
+            }
         }
     </script>
 </body>

@@ -200,7 +200,14 @@
             navigator.geolocation.getCurrentPosition(async (position) => {
                 const res = await fetch(`/api/${tipo}`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ usuarioID: usuario.UsuarioID, sucursalID: usuario.SucursalID, codigoQR: qrLeido, lat: position.coords.latitude, lon: position.coords.longitude, modoDemo: true })
+                    body: JSON.stringify({ 
+    usuarioID: usuario.UsuarioID, 
+    sucursalID: usuario.SucursalID, 
+    codigoQR: qrLeido, 
+    lat: position.coords.latitude, 
+    lon: position.coords.longitude, 
+    modoDemo: false 
+})
                 });
                 const data = await res.json();
                 if(data.ok) { document.getElementById('mensaje').innerHTML = `<div class="alert alert-success">${data.mensaje} a las ${data.hora} (${data.estado})</div>`; }

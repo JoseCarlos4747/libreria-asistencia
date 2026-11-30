@@ -9,10 +9,8 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// SERVIR ARCHIVOS DE LA CARPETA PUBLIC (login.html, empleado.html, admin.html, etc.)
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Ruta raíz redirige directo a login.html
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
@@ -35,7 +33,6 @@ app.post('/api/registro', async (req, res) => {
         const passwordStr = String(password || '');
         const telefonoLimpio = String(telefono || '').trim();
 
-        // Validaciones de formato y longitud
         if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/.test(nombreLimpio)) {
             return res.status(400).json({ ok: false, error: 'Nombre inválido: debe tener entre 3 y 100 caracteres y contener solo letras.' });
         }
@@ -54,7 +51,6 @@ app.post('/api/registro', async (req, res) => {
 
         const pool = await sql.connect(config);
         
-        // Validar duplicado de correo o DNI
         const check = await pool.request()
             .input('correo', sql.NVarChar, correoLimpio)
             .input('dni', sql.VarChar, dniLimpio)
@@ -188,37 +184,57 @@ app.post('/api/cambiar-password', async (req, res) => {
     }
 });
 
-// 4. ENTRADA CON VALIDACIÓN DE QR Y GPS
+// 4. ENTRADA CON VALIDACIÓN DE QR, GPS EN CALLE PAUCARPATA Y HORA DE PERÚ (UTC-5)
 app.post('/api/entrada', async (req, res) => {
     const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
     try {
         const pool = await sql.connect(config);
         
+        // 1. Obtener datos de la sucursal
         const sucInfo = await pool.request()
             .input('sucID', sql.Int, sucursalID)
-            .query('SELECT CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
+            .query('SELECT Nombre, CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
 
-        if (sucInfo.recordset.length > 0 && sucInfo.recordset[0].CodigoQR && sucInfo.recordset[0].CodigoQR !== codigoQR) {
-            return res.status(400).json({ ok: false, error: 'El QR no pertenece a tu tienda.' });
+        if (sucInfo.recordset.length === 0) {
+            return res.status(400).json({ ok: false, error: 'No tienes una sucursal asignada.' });
         }
 
+        // 2. Validar Código QR exacto de la tienda
+        const qrEsperado = sucInfo.recordset[0].CodigoQR;
+        if (qrEsperado && qrEsperado.trim() !== String(codigoQR || '').trim()) {
+            return res.status(400).json({ ok: false, error: `QR incorrecto. Debes escanear el código de ${sucInfo.recordset[0].Nombre} (${qrEsperado}).` });
+        }
+
+        // 3. Validar Ubicación GPS (Radio de 120m frente a puerta Ingenierías UNSA - Calle Paucarpata)
         if (lat && lon) {
             const tLat = sucInfo.recordset[0].Latitud;
             const tLon = sucInfo.recordset[0].Longitud;
             const distancia = calcularDistancia(lat, lon, tLat, tLon);
             
-            if (distancia > 50) {
-                return res.status(400).json({ ok: false, error: `Estás muy lejos de la tienda (${Math.round(distancia)}m). Acércate para marcar.` });
+            if (distancia > 120) {
+                return res.status(400).json({ 
+                    ok: false, 
+                    error: `Estás fuera de zona (${Math.round(distancia)}m). Debes estar en Calle Paucarpata frente a la puerta de Ingenierías UNSA.` 
+                });
             }
         } else {
-            return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
+            return res.status(400).json({ ok: false, error: 'Activa el GPS de tu celular para marcar asistencia.' });
         }
 
+        // 4. Evitar doble registro de entrada en el mismo día (Hora Perú UTC-5)
+        const yaMarco = await pool.request()
+            .input('u', sql.Int, usuarioID)
+            .query("SELECT AsistenciaID FROM Asistencias WHERE UsuarioID = @u AND Fecha = CAST(DATEADD(HOUR, -5, GETUTCDATE()) AS DATE)");
+        if (yaMarco.recordset.length > 0) {
+            return res.status(400).json({ ok: false, error: 'Ya registraste tu entrada el día de hoy.' });
+        }
+
+        // 5. Calcular Hora de Perú (UTC-5) y Estado
         const userResult = await pool.request()
             .input('id', sql.Int, usuarioID)
             .query("SELECT CONVERT(varchar, HoraEntrada, 108) AS HoraEntrada FROM Usuarios WHERE UsuarioID = @id");
         
-        const horarioOficial = userResult.recordset[0].HoraEntrada;
+        const horarioOficial = userResult.recordset[0].HoraEntrada || '08:00:00';
         let horaLimiteStr = '08:05:00'; 
         
         if (typeof horarioOficial === 'string') {
@@ -230,22 +246,16 @@ app.post('/api/entrada', async (req, res) => {
 
         let horaServidor;
         if (modoDemo) {
-            if (typeof horarioOficial === 'string') {
-                const [h, m] = horarioOficial.split(':');
-                const horaSimulada = new Date(); 
-                horaSimulada.setHours(parseInt(h) - 1, 45, 0); 
-                horaServidor = horaSimulada.toTimeString().split(' ')[0];
-            } else {
-                horaServidor = '07:45:00';
-            }
+            horaServidor = '07:55:00';
         } else {
-            const timeResult = await pool.request().query("SELECT FORMAT(GETDATE(), 'HH:mm:ss') as HoraActual");
+            const timeResult = await pool.request().query("SELECT FORMAT(DATEADD(HOUR, -5, GETUTCDATE()), 'HH:mm:ss') AS HoraActual");
             horaServidor = timeResult.recordset[0].HoraActual;
         }
         
         horaServidor = String(horaServidor);
         const estadoEntrada = horaServidor > horaLimiteStr ? 'Tardanza' : 'Puntual';
 
+        // 6. Guardar con la fecha de Perú para que aparezca de inmediato en el Panel Admin
         await pool.request()
             .input('usuarioID', sql.Int, usuarioID)
             .input('sucursalID', sql.Int, sucursalID)
@@ -253,16 +263,16 @@ app.post('/api/entrada', async (req, res) => {
             .input('estado', sql.NVarChar, estadoEntrada)
             .query(`
                 INSERT INTO Asistencias (UsuarioID, SucursalID, Fecha, HoraEntrada, EstadoEntrada)
-                VALUES (@usuarioID, @sucursalID, CAST(GETDATE() AS DATE), CAST(@hora AS TIME), @estado)
+                VALUES (@usuarioID, @sucursalID, CAST(DATEADD(HOUR, -5, GETUTCDATE()) AS DATE), CAST(@hora AS TIME), @estado)
             `);
 
-        res.json({ ok: true, mensaje: 'Entrada registrada', hora: horaServidor, estado: estadoEntrada });
+        res.json({ ok: true, mensaje: 'Entrada registrada en Calle Paucarpata', hora: horaServidor, estado: estadoEntrada });
     } catch (err) { 
         res.status(500).json({ ok: false, error: err.message }); 
     }
 });
 
-// 5. SALIDA CON VALIDACIÓN DE QR Y GPS
+// 5. SALIDA CON VALIDACIÓN DE QR, GPS Y HORA DE PERÚ (UTC-5)
 app.post('/api/salida', async (req, res) => {
     const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
     try {
@@ -270,9 +280,10 @@ app.post('/api/salida', async (req, res) => {
         
         const sucInfo = await pool.request()
             .input('sucID', sql.Int, sucursalID)
-            .query('SELECT CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
-        if (sucInfo.recordset.length > 0 && sucInfo.recordset[0].CodigoQR && sucInfo.recordset[0].CodigoQR !== codigoQR) {
-            return res.status(400).json({ ok: false, error: 'El QR no pertenece a tu tienda.' });
+            .query('SELECT Nombre, CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
+
+        if (sucInfo.recordset.length > 0 && sucInfo.recordset[0].CodigoQR && sucInfo.recordset[0].CodigoQR.trim() !== String(codigoQR || '').trim()) {
+            return res.status(400).json({ ok: false, error: `QR incorrecto. Debes escanear el código de ${sucInfo.recordset[0].Nombre}.` });
         }
 
         if (lat && lon) {
@@ -280,26 +291,26 @@ app.post('/api/salida', async (req, res) => {
             const tLon = sucInfo.recordset[0].Longitud;
             const distancia = calcularDistancia(lat, lon, tLat, tLon);
             
-            if (distancia > 50) {
-                return res.status(400).json({ ok: false, error: `Estás muy lejos de la tienda (${Math.round(distancia)}m). Acércate para marcar.` });
+            if (distancia > 120) {
+                return res.status(400).json({ 
+                    ok: false, 
+                    error: `Estás fuera de zona (${Math.round(distancia)}m). Acércate a Calle Paucarpata frente a la UNSA.` 
+                });
             }
         } else {
-            return res.status(400).json({ ok: false, error: 'Es necesario activar el GPS para marcar asistencia.' });
+            return res.status(400).json({ ok: false, error: 'Activa el GPS de tu celular para marcar salida.' });
         }
 
         const userResult = await pool.request()
             .input('id', sql.Int, usuarioID)
             .query("SELECT CONVERT(varchar, HoraSalida, 108) AS HoraSalida FROM Usuarios WHERE UsuarioID = @id");
-        const horarioOficial = userResult.recordset[0].HoraSalida;
+        const horarioOficial = userResult.recordset[0].HoraSalida || '18:00:00';
         
         let horaServidor;
         if (modoDemo) {
-            const [h, m] = horarioOficial.split(':');
-            const horaSimulada = new Date(); 
-            horaSimulada.setHours(parseInt(h) + 1, 15, 0);
-            horaServidor = horaSimulada.toTimeString().split(' ')[0];
+            horaServidor = '18:05:00';
         } else {
-            const timeResult = await pool.request().query("SELECT FORMAT(GETDATE(), 'HH:mm:ss') as HoraActual"); 
+            const timeResult = await pool.request().query("SELECT FORMAT(DATEADD(HOUR, -5, GETUTCDATE()), 'HH:mm:ss') AS HoraActual"); 
             horaServidor = timeResult.recordset[0].HoraActual;
         }
         horaServidor = String(horaServidor);
@@ -309,23 +320,29 @@ app.post('/api/salida', async (req, res) => {
             .input('u', sql.Int, usuarioID)
             .input('h', sql.VarChar, horaServidor)
             .input('e', sql.NVarChar, estado)
-            .query(`UPDATE Asistencias SET HoraSalida = CAST(@h AS TIME), EstadoSalida = @e WHERE UsuarioID = @u AND Fecha = CAST(GETDATE() AS DATE) AND HoraSalida IS NULL`);
+            .query(`
+                UPDATE Asistencias 
+                SET HoraSalida = CAST(@h AS TIME), EstadoSalida = @e 
+                WHERE UsuarioID = @u 
+                  AND Fecha = CAST(DATEADD(HOUR, -5, GETUTCDATE()) AS DATE) 
+                  AND HoraSalida IS NULL
+            `);
 
         if (result.rowsAffected[0] > 0) res.json({ ok: true, mensaje: 'Salida registrada', hora: horaServidor, estado });
-        else res.status(400).json({ ok: false, error: 'No hay entrada hoy o ya marcaste salida.' });
+        else res.status(400).json({ ok: false, error: 'No tienes una entrada abierta hoy o ya marcaste salida.' });
     } catch (err) { 
         res.status(500).json({ ok: false, error: err.message }); 
     }
 });
 
-// 6. PANEL ADMINISTRADORA CON FILTRO DE FECHA
+// 6. PANEL ADMINISTRADORA CON FILTRO DE FECHA (Por defecto HOY en hora Perú UTC-5)
 app.get('/api/panel', async (req, res) => {
     const { fecha } = req.query;
     try {
         const pool = await sql.connect(config);
         const request = pool.request();
         
-        let filtroFecha = "WHERE A.Fecha = CAST(GETDATE() AS DATE)";
+        let filtroFecha = "WHERE A.Fecha = CAST(DATEADD(HOUR, -5, GETUTCDATE()) AS DATE)";
         if (fecha) {
             request.input('fecha', sql.Date, fecha);
             filtroFecha = "WHERE A.Fecha = @fecha";
@@ -385,7 +402,6 @@ app.post('/api/actualizar-perfil', async (req, res) => {
 
         res.json({ ok: true, fotoGuardada: foto || null });
     } catch (err) { 
-        console.error('Error al actualizar perfil:', err);
         res.status(500).json({ ok: false, error: err.message }); 
     }
 });

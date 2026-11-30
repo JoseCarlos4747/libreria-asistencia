@@ -69,11 +69,16 @@
 
         document.getElementById('subtituloAdmin').innerText = `Sesión activa: ${usuario.NombreCompleto}`;
 
-        // Inicializar fecha de hoy en horario Perú (UTC-5)
         const ahoraPeru = new Date(new Date().getTime() - (5 * 60 * 60 * 1000));
         document.getElementById('filtroFecha').value = ahoraPeru.toISOString().split('T')[0];
 
         let registrosActuales = [];
+
+        function escaparHTML(texto) {
+            return String(texto || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
 
         async function cargarAsistencias() {
             const fecha = document.getElementById('filtroFecha').value;
@@ -111,8 +116,8 @@
 
                     tbody.innerHTML += `
                         <tr>
-                            <td class="fw-semibold">${reg.NombreCompleto}</td>
-                            <td>${reg.Sucursal}</td>
+                            <td class="fw-semibold">${escaparHTML(reg.NombreCompleto)}</td>
+                            <td>${escaparHTML(reg.Sucursal)}</td>
                             <td>${reg.HoraEntrada || '-'}</td>
                             <td>${badgeEntrada}</td>
                             <td>${reg.HoraSalida || '-'}</td>

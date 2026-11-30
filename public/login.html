@@ -3,149 +3,347 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Librería Uni - Acceso</title>
+    <title>Acceso - Librería Uni</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
     <style>
-        /* Fondo Azul suave */
-        body { 
-            background-color: #0d3b66; /* Azul oscuro elegante */
-            min-height: 100vh; 
-            display: flex; 
-            align-items: center; 
-            font-family: 'Segoe UI', sans-serif; 
+        body {
+            background-color: #0d3b66;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
         }
-        
-        /* Tarjeta Blanca */
-        .card-custom { 
-            background: #ffffff; 
-            border-radius: 20px; 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
+        .login-card {
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+        .logo-circle {
+            width: 72px;
+            height: 72px;
+            background-color: #0d3b66;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 4px 12px rgba(13, 59, 102, 0.3);
+        }
+        .brand-title {
+            color: #0d3b66;
+            font-weight: 800;
+            font-size: 1.75rem;
+            margin-bottom: 2px;
+        }
+        .brand-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 22px;
+        }
+        .nav-tabs {
+            border-bottom: 1px solid #dee2e6;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+        .nav-tabs .nav-link {
+            color: #6c757d;
             border: none;
+            font-weight: 600;
+            padding: 8px 20px;
+            background: transparent;
         }
-        
-        /* Logo: Círculo Azul con Libro Blanco */
-        .logo-circle { 
-            width: 80px; height: 80px; 
-            background-color: #0d3b66; 
-            border-radius: 50%; 
-            display: flex; align-items: center; justify-content: center; 
-            margin: 0 auto 15px auto; 
-            box-shadow: 0 4px 10px rgba(13, 59, 102, 0.3);
+        .nav-tabs .nav-link.active {
+            color: #0d3b66;
+            border-bottom: 3px solid #0d3b66;
         }
-        .logo-circle svg { width: 40px; height: 40px; fill: #ffffff; }
-        
-        /* Títulos */
-        .titulo { color: #0d3b66; font-weight: 800; letter-spacing: 1px; }
-        
-        /* Inputs */
-        .form-control { 
-            background: #f8f9fa; 
-            border: 1px solid #ced4da; 
-            color: #333; 
+        .form-control, .form-select {
+            background-color: #eef3fc;
+            border: 1px solid #d6e0f0;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+            color: #1e293b;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #ffffff;
+            border-color: #0d3b66;
+            box-shadow: 0 0 0 0.2rem rgba(13, 59, 102, 0.15);
+        }
+        .btn-primary-custom {
+            background-color: #0d3b66;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
             padding: 12px;
+            font-weight: 700;
+            width: 100%;
+            transition: 0.25s;
         }
-        .form-control:focus { 
-            background: #ffffff; 
-            color: #333; 
-            border-color: #0d3b66; 
-            box-shadow: 0 0 5px rgba(13, 59, 102, 0.3); 
+        .btn-primary-custom:hover {
+            background-color: #092a4a;
+            color: #d4af37;
         }
-        
-        /* Botón Azul */
-        .btn-azul { 
-            background: #0d3b66; 
-            color: #ffffff; 
-            font-weight: bold; 
-            border: none; 
-            padding: 12px;
-            transition: 0.3s; 
+        .field-hint {
+            font-size: 0.76rem;
+            color: #6c757d;
+            margin-top: 3px;
+            display: block;
+            text-align: left;
         }
-        .btn-azul:hover { background: #092a4a; transform: translateY(-2px); color: #ffffff; }
-        
-        /* Pestañas */
-        .nav-tabs .nav-link { color: #6c757d; border: none; font-weight: 600; }
-        .nav-tabs .nav-link.active { color: #0d3b66; background: transparent; border-bottom: 3px solid #0d3b66; }
     </style>
 </head>
-<body class="py-4">
-    <div class="container">
-        <div class="card card-custom mx-auto" style="max-width: 420px;">
-            <div class="card-body p-4 p-md-5">
-                
-                <!-- LOGO AZUL -->
-                <div class="logo-circle">
-                    <svg viewBox="0 0 24 24"><path d="M21 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM7 18V6h12v12H7z"/><path d="M3 6H2v14a2 2 0 0 0 2 2h14v-1H4a1 1 0 0 1-1-1V6z"/></svg>
-                </div>
-                
-                <h2 class="text-center titulo mb-1">Librería Uni</h2>
-                <p class="text-center small text-muted mb-4">Sistema de Asistencia</p>
+<body>
+    <div class="login-card text-center">
+        <div class="logo-circle">
+            <svg width="32" height="32" fill="none" stroke="#ffffff" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="4" y="4" width="13" height="13" rx="2"></rect>
+                <path d="M8 20h11a2 2 0 0 0 2-2V7"></path>
+            </svg>
+        </div>
+        <h1 class="brand-title">Librería Uni</h1>
+        <p class="brand-subtitle">Sistema de Asistencia</p>
 
-                <ul class="nav nav-tabs justify-content-center mb-4">
-                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#login">Ingresar</button></li>
-                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#registro">Crear Cuenta</button></li>
-                </ul>
+        <ul class="nav nav-tabs" id="authTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login-pane" type="button" role="tab" onclick="limpiarAlerta()">Ingresar</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register-pane" type="button" role="tab" onclick="limpiarAlerta()">Crear Cuenta</button>
+            </li>
+        </ul>
 
-                <div class="tab-content">
-                    <!-- LOGIN -->
-                    <div class="tab-pane fade show active" id="login">
-                        <input type="email" id="login-correo" class="form-control mb-3" placeholder="Correo Electrónico">
-                        <input type="password" id="login-password" class="form-control mb-4" placeholder="Contraseña">
-                        <button onclick="login()" class="btn btn-azul w-100 rounded-3">Iniciar Sesión</button>
-                        <div id="login-error" class="text-danger small mt-2 text-center"></div>
+        <!-- CONTENEDOR DE MENSAJES DE ERROR O ÉXITO -->
+        <div id="alertaAuth" class="alert d-none text-start small fw-semibold py-2 px-3 mb-3" role="alert"></div>
+
+        <div class="tab-content">
+            <!-- FORMULARIO INGRESAR -->
+            <div class="tab-pane fade show active" id="login-pane" role="tabpanel">
+                <form id="formLogin" novalidate>
+                    <div class="mb-3 text-start">
+                        <input type="email" id="login-correo" class="form-control" placeholder="Correo electrónico" maxlength="150" required>
                     </div>
+                    <div class="mb-4 text-start">
+                        <input type="password" id="login-password" class="form-control" placeholder="Contraseña" maxlength="50" required>
+                    </div>
+                    <button type="submit" id="btnLogin" class="btn-primary-custom">Iniciar Sesión</button>
+                </form>
+            </div>
 
-                    <!-- REGISTRO -->
-                    <div class="tab-pane fade" id="registro">
-                        <input type="text" id="reg-nombre" class="form-control mb-2" placeholder="Nombre Completo">
-                        <input type="text" id="reg-dni" class="form-control mb-2" placeholder="DNI" maxlength="8">
-                        <input type="email" id="reg-correo" class="form-control mb-2" placeholder="Correo Electrónico">
-                        <input type="password" id="reg-password" class="form-control mb-2" placeholder="Contraseña (mín 6)">
-                        <input type="text" id="reg-telefono" class="form-control mb-2" placeholder="Teléfono" maxlength="9">
-                        <select id="reg-sucursal" class="form-select mb-3">
-                            <option value="">Seleccione Tienda</option>
-                            <option value="1">Tienda 1</option>
-                            <option value="2">Tienda 2</option>
-                            <option value="3">Tienda 3</option>
-                            <option value="4">Tienda 4</option>
-                            <option value="5">Tienda 5</option>
-                            <option value="6">Tienda 6</option>
+            <!-- FORMULARIO CREAR CUENTA -->
+            <div class="tab-pane fade" id="register-pane" role="tabpanel">
+                <form id="formRegistro" novalidate>
+                    <div class="mb-2 text-start">
+                        <input type="text" id="reg-nombre" class="form-control" placeholder="Nombre completo" maxlength="100" oninput="soloLetras(this)" required>
+                        <span class="field-hint">Solo letras y espacios (3 a 100 caracteres)</span>
+                    </div>
+                    <div class="mb-2 text-start">
+                        <input type="text" id="reg-dni" class="form-control" placeholder="DNI (8 dígitos)" maxlength="8" inputmode="numeric" oninput="soloNumeros(this, 8)" required>
+                        <span class="field-hint">Exactamente 8 números sin letras</span>
+                    </div>
+                    <div class="mb-2 text-start">
+                        <input type="email" id="reg-correo" class="form-control" placeholder="Correo electrónico" maxlength="150" oninput="sinEspacios(this)" required>
+                    </div>
+                    <div class="mb-2 text-start">
+                        <input type="password" id="reg-password" class="form-control" placeholder="Contraseña (mín. 6 caracteres)" maxlength="50" oninput="sinEspacios(this)" required>
+                        <span class="field-hint">De 6 a 50 caracteres sin espacios</span>
+                    </div>
+                    <div class="mb-2 text-start">
+                        <input type="text" id="reg-telefono" class="form-control" placeholder="Celular (9 dígitos)" maxlength="9" inputmode="numeric" oninput="soloNumeros(this, 9)" required>
+                        <span class="field-hint">9 dígitos numéricos empezando con 9</span>
+                    </div>
+                    <div class="mb-3 text-start">
+                        <select id="reg-sucursal" class="form-select">
+                            <option value="">Selecciona tu tienda asignada...</option>
+                            <option value="1">Tienda 1 - Av. Independencia 101</option>
+                            <option value="2">Tienda 2 - Av. Independencia 105</option>
+                            <option value="3">Tienda 3 - Calle Paucarpata 202</option>
+                            <option value="4">Tienda 4 - Calle Paucarpata 210</option>
+                            <option value="5">Tienda 5 - Av. Venezuela 301</option>
+                            <option value="6">Tienda 6 - Av. Venezuela 315</option>
                         </select>
-                        <button onclick="registrar()" class="btn btn-azul w-100 rounded-3">Crear Cuenta</button>
-                        <div id="reg-mensaje" class="small mt-2 text-center"></div>
                     </div>
-                </div>
+                    <button type="submit" id="btnRegistro" class="btn-primary-custom">Crear Cuenta</button>
+                </form>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        async function login() {
-            const correo = document.getElementById('login-correo').value;
-            const password = document.getElementById('login-password').value;
-            const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ correo, password }) });
-            const data = await res.json();
-            if (data.ok) {
-                localStorage.setItem('usuario', JSON.stringify(data.usuario));
-                window.location.href = data.usuario.Rol === 'Administradora' ? 'admin.html' : 'empleado.html';
-            } else { document.getElementById('login-error').innerText = data.error; }
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
         }
 
-        async function registrar() {
-            const nombre = document.getElementById('reg-nombre').value;
-            const dni = document.getElementById('reg-dni').value;
-            const correo = document.getElementById('reg-correo').value;
-            const password = document.getElementById('reg-password').value;
-            const telefono = document.getElementById('reg-telefono').value;
-            const sucursalID = document.getElementById('reg-sucursal').value;
-            if (!sucursalID) return alert("Selecciona una tienda.");
-            
-            const res = await fetch('/api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, dni, correo, password, telefono, sucursalID, rol: 'Empleado' }) });
-            const data = await res.json();
-            const msj = document.getElementById('reg-mensaje');
-            if (data.ok) { msj.className = "text-success small mt-2 text-center fw-bold"; msj.innerText = data.mensaje; setTimeout(() => document.querySelector('[data-bs-target="#login"]').click(), 2000); }
-            else { msj.className = "text-danger small mt-2 text-center fw-bold"; msj.innerText = data.error; }
+        const alertaBox = document.getElementById('alertaAuth');
+
+        function mostrarAlerta(mensaje, tipo = 'danger') {
+            alertaBox.className = `alert alert-${tipo} text-start small fw-semibold py-2 px-3 mb-3`;
+            alertaBox.innerText = mensaje;
+            alertaBox.classList.remove('d-none');
         }
+
+        function limpiarAlerta() {
+            alertaBox.classList.add('d-none');
+            alertaBox.innerText = '';
+        }
+
+        // FILTROS EN TIEMPO REAL AL ESCRIBIR
+        function soloLetras(input) {
+            const valorOriginal = input.value;
+            const filtrado = valorOriginal.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '');
+            if (valorOriginal !== filtrado) {
+                input.value = filtrado;
+                mostrarAlerta('El nombre completo solo permite letras y espacios, no números ni símbolos.');
+            }
+            if (input.value.length > 100) {
+                input.value = input.value.slice(0, 100);
+                mostrarAlerta('El nombre no puede superar los 100 caracteres.');
+            }
+        }
+
+        function soloNumeros(input, maxLen) {
+            const valorOriginal = input.value;
+            const filtrado = valorOriginal.replace(/\D/g, '');
+            if (valorOriginal !== filtrado) {
+                input.value = filtrado;
+                mostrarAlerta('Este campo solo acepta números, no se permiten letras ni símbolos.');
+            }
+            if (input.value.length > maxLen) {
+                input.value = input.value.slice(0, maxLen);
+                mostrarAlerta(`Has alcanzado el límite máximo de ${maxLen} dígitos.`);
+            }
+        }
+
+        function sinEspacios(input) {
+            if (/\s/.test(input.value)) {
+                input.value = input.value.replace(/\s/g, '');
+                mostrarAlerta('No se permiten espacios en blanco en este campo.');
+            }
+        }
+
+        // VALIDACIONES ANTES DE ENVIAR LOGIN
+        document.getElementById('formLogin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            limpiarAlerta();
+
+            const correo = document.getElementById('login-correo').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!correo) return mostrarAlerta('Ingresa tu correo electrónico.');
+            if (correo.length > 150) return mostrarAlerta('El correo supera el límite de 150 caracteres.');
+            if (!regexCorreo.test(correo)) return mostrarAlerta('El formato del correo electrónico no es válido (ejemplo: usuario@gmail.com).');
+            if (!password) return mostrarAlerta('Ingresa tu contraseña.');
+            if (password.length < 6) return mostrarAlerta('La contraseña debe tener al menos 6 caracteres.');
+            if (password.length > 50) return mostrarAlerta('La contraseña no puede superar los 50 caracteres.');
+
+            const btn = document.getElementById('btnLogin');
+            btn.disabled = true;
+            btn.innerText = 'Verificando...';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ correo, password })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    localStorage.setItem('usuario', JSON.stringify(data.usuario));
+                    if (data.usuario.Rol === 'Administradora') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'empleado.html';
+                    }
+                } else {
+                    mostrarAlerta(data.error || 'Error al iniciar sesión.');
+                }
+            } catch (err) {
+                mostrarAlerta('Error de conexión con el servidor. Intenta nuevamente.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Iniciar Sesión';
+            }
+        });
+
+        // VALIDACIONES ANTES DE ENVIAR REGISTRO
+        document.getElementById('formRegistro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            limpiarAlerta();
+
+            const nombre = document.getElementById('reg-nombre').value.trim().replace(/\s+/g, ' ');
+            const dni = document.getElementById('reg-dni').value.trim();
+            const correo = document.getElementById('reg-correo').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+            const telefono = document.getElementById('reg-telefono').value.trim();
+            const sucursalID = document.getElementById('reg-sucursal').value;
+
+            const regexNombre = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/;
+            const regexDNI = /^\d{8}$/;
+            const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const regexTelefono = /^9\d{8}$/;
+
+            if (!nombre) return mostrarAlerta('El nombre completo es obligatorio.');
+            if (nombre.length < 3) return mostrarAlerta('El nombre debe tener al menos 3 caracteres.');
+            if (nombre.length > 100) return mostrarAlerta('El nombre no puede superar los 100 caracteres.');
+            if (!regexNombre.test(nombre)) return mostrarAlerta('El nombre solo puede contener letras y espacios (sin números).');
+
+            if (!dni) return mostrarAlerta('El número de DNI es obligatorio.');
+            if (!regexDNI.test(dni)) return mostrarAlerta('El DNI debe contener exactamente 8 dígitos numéricos.');
+
+            if (!correo) return mostrarAlerta('El correo electrónico es obligatorio.');
+            if (correo.length > 150) return mostrarAlerta('El correo no puede superar los 150 caracteres.');
+            if (!regexCorreo.test(correo)) return mostrarAlerta('Ingresa un correo electrónico válido (ejemplo: nombre@gmail.com).');
+
+            if (!password) return mostrarAlerta('Debes crear una contraseña.');
+            if (password.length < 6) return mostrarAlerta('La contraseña debe tener mínimo 6 caracteres.');
+            if (password.length > 50) return mostrarAlerta('La contraseña no puede superar los 50 caracteres.');
+            if (/\s/.test(password)) return mostrarAlerta('La contraseña no puede contener espacios.');
+
+            if (!telefono) return mostrarAlerta('El número de celular es obligatorio.');
+            if (!regexTelefono.test(telefono)) return mostrarAlerta('El celular debe tener 9 dígitos numéricos y empezar con 9.');
+
+            const correosAdmin = ['libreriauni888@gmail.com', '70998210@continental.edu.pe'];
+            if (!correosAdmin.includes(correo) && !sucursalID) {
+                return mostrarAlerta('Por favor selecciona la tienda donde trabajas.');
+            }
+
+            const btn = document.getElementById('btnRegistro');
+            btn.disabled = true;
+            btn.innerText = 'Creando cuenta...';
+
+            try {
+                const res = await fetch('/api/registro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, dni, correo, password, telefono, sucursalID })
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    mostrarAlerta(data.mensaje + ' Ya puedes iniciar sesión.', 'success');
+                    document.getElementById('formRegistro').reset();
+                    setTimeout(() => {
+                        document.getElementById('login-tab').click();
+                        document.getElementById('login-correo').value = correo;
+                    }, 1800);
+                } else {
+                    mostrarAlerta(data.error || 'No se pudo completar el registro.');
+                }
+            } catch (err) {
+                mostrarAlerta('Error de conexión con el servidor.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Crear Cuenta';
+            }
+        });
     </script>
 </body>
 </html>

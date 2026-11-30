@@ -25,41 +25,67 @@ const config = {
     options: { encrypt: false, trustServerCertificate: true }
 };
 
-// 1. REGISTRO (Con auto-asignación de Administradora para correos autorizados)
+// 1. REGISTRO CON VALIDACIÓN ESTRICTA DE CAMPOS Y LÍMITES
 app.post('/api/registro', async (req, res) => {
     const { nombre, dni, correo, password, telefono, sucursalID, rol } = req.body;
     try {
-        const pool = await sql.connect(config);
-        const correoLimpio = correo.trim().toLowerCase();
-        
-        // Validar si el correo ya existe
-        const check = await pool.request()
-            .input('correo', sql.NVarChar, correoLimpio)
-            .query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
-        if (check.recordset.length > 0) {
-            return res.status(400).json({ ok: false, error: 'Este correo ya está registrado.' });
+        const nombreLimpio = String(nombre || '').trim().replace(/\s+/g, ' ');
+        const dniLimpio = String(dni || '').trim();
+        const correoLimpio = String(correo || '').trim().toLowerCase();
+        const passwordStr = String(password || '');
+        const telefonoLimpio = String(telefono || '').trim();
+
+        // Validaciones de formato y longitud
+        if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/.test(nombreLimpio)) {
+            return res.status(400).json({ ok: false, error: 'Nombre inválido: debe tener entre 3 y 100 caracteres y contener solo letras.' });
+        }
+        if (!/^\d{8}$/.test(dniLimpio)) {
+            return res.status(400).json({ ok: false, error: 'DNI inválido: debe tener exactamente 8 dígitos numéricos.' });
+        }
+        if (correoLimpio.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoLimpio)) {
+            return res.status(400).json({ ok: false, error: 'Correo electrónico inválido o supera los 150 caracteres.' });
+        }
+        if (passwordStr.length < 6 || passwordStr.length > 50 || /\s/.test(passwordStr)) {
+            return res.status(400).json({ ok: false, error: 'Contraseña inválida: debe tener entre 6 y 50 caracteres sin espacios.' });
+        }
+        if (!/^9\d{8}$/.test(telefonoLimpio)) {
+            return res.status(400).json({ ok: false, error: 'Celular inválido: debe tener 9 dígitos numéricos y empezar con 9.' });
         }
 
-        // Correos que obtienen rol Administradora automáticamente al registrarse
-        const correosAdmin = [
-            'libreriauni888@gmail.com',
-            '70998210@continental.edu.pe'
-        ];
+        const pool = await sql.connect(config);
+        
+        // Validar duplicado de correo o DNI
+        const check = await pool.request()
+            .input('correo', sql.NVarChar, correoLimpio)
+            .input('dni', sql.VarChar, dniLimpio)
+            .query('SELECT CorreoGoogle, DNI FROM Usuarios WHERE CorreoGoogle = @correo OR DNI = @dni');
+
+        if (check.recordset.length > 0) {
+            if (check.recordset[0].CorreoGoogle === correoLimpio) {
+                return res.status(400).json({ ok: false, error: 'Este correo electrónico ya está registrado.' });
+            }
+            return res.status(400).json({ ok: false, error: 'Este número de DNI ya está registrado en el sistema.' });
+        }
+
+        const correosAdmin = ['libreriauni888@gmail.com', '70998210@continental.edu.pe'];
         const esAdmin = correosAdmin.includes(correoLimpio);
         const rolFinal = esAdmin ? 'Administradora' : (rol || 'Empleado');
         const sucursalFinal = esAdmin ? null : (sucursalID ? parseInt(sucursalID) : null);
 
-        // Encriptar contraseña
+        if (!esAdmin && !sucursalFinal) {
+            return res.status(400).json({ ok: false, error: 'Debes seleccionar una tienda asignada.' });
+        }
+
         const salt = await bcrypt.genSalt(10);
-        const passwordEncriptada = await bcrypt.hash(password, salt);
+        const passwordEncriptada = await bcrypt.hash(passwordStr, salt);
 
         await pool.request()
-            .input('nombre', sql.NVarChar, nombre)
-            .input('dni', sql.VarChar, dni)
-            .input('correo', sql.NVarChar, correoLimpio)
-            .input('password', sql.NVarChar, passwordEncriptada)
-            .input('telefono', sql.VarChar, telefono)
-            .input('rol', sql.NVarChar, rolFinal)
+            .input('nombre', sql.NVarChar(150), nombreLimpio)
+            .input('dni', sql.VarChar(8), dniLimpio)
+            .input('correo', sql.NVarChar(150), correoLimpio)
+            .input('password', sql.NVarChar(255), passwordEncriptada)
+            .input('telefono', sql.VarChar(15), telefonoLimpio)
+            .input('rol', sql.NVarChar(20), rolFinal)
             .input('sucursalID', sql.Int, sucursalFinal)
             .query(`
                 INSERT INTO Usuarios (NombreCompleto, DNI, CorreoGoogle, Password, Telefono, Rol, SucursalID) 
@@ -72,18 +98,27 @@ app.post('/api/registro', async (req, res) => {
     }
 });
 
-// 2. LOGIN (Validando contraseña encriptada y bloqueo por intentos)
+// 2. LOGIN CON VALIDACIÓN DE FORMATO Y LÍMITES
 app.post('/api/login', async (req, res) => {
     const { correo, password } = req.body;
     try {
+        const correoLimpio = String(correo || '').trim().toLowerCase();
+        const passwordStr = String(password || '');
+
+        if (!correoLimpio || correoLimpio.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoLimpio)) {
+            return res.status(400).json({ ok: false, error: 'Ingresa un correo electrónico válido (máx. 150 caracteres).' });
+        }
+        if (passwordStr.length < 6 || passwordStr.length > 50) {
+            return res.status(400).json({ ok: false, error: 'La contraseña debe tener entre 6 y 50 caracteres.' });
+        }
+
         const pool = await sql.connect(config);
-        
         const result = await pool.request()
-            .input('correo', sql.NVarChar, correo.trim().toLowerCase())
+            .input('correo', sql.NVarChar(150), correoLimpio)
             .query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
         
         if (result.recordset.length === 0) {
-            return res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos' });
+            return res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos.' });
         }
 
         const usuario = result.recordset[0];
@@ -93,7 +128,7 @@ app.post('/api/login', async (req, res) => {
             return res.status(403).json({ ok: false, error: `Cuenta bloqueada por seguridad. Intente en ${minutosRestantes} minutos.` });
         }
 
-        const passwordValida = await bcrypt.compare(password, usuario.Password);
+        const passwordValida = await bcrypt.compare(passwordStr, usuario.Password);
 
         if (passwordValida) {
             await pool.request()
@@ -118,7 +153,7 @@ app.post('/api/login', async (req, res) => {
             if (bloqueo) {
                 return res.status(403).json({ ok: false, error: 'Demasiados intentos fallidos. Cuenta bloqueada por 15 minutos.' });
             }
-            res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos' });
+            res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos.' });
         }
     } catch (err) { 
         res.status(500).json({ ok: false, error: err.message }); 

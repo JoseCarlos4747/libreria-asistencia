@@ -2,6 +2,7 @@ const express = require('express');
 const sql = require('mssql');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const path = require('path');
 
 const app = express();
@@ -15,6 +16,8 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
+const JWT_SECRET = process.env.JWT_SECRET || 'LibreriaUni_ClaveSecreta_JWT_2026!';
+
 const config = {
     server: 'LibreriaUniDB.mssql.somee.com',
     database: 'LibreriaUniDB',
@@ -22,6 +25,24 @@ const config = {
     password: 'Libreria2026!',
     options: { encrypt: false, trustServerCertificate: true }
 };
+
+// MIDDLEWARE DE VERIFICACIÓN DE TOKEN JWT
+function verificarToken(req, res, next) {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (!token) {
+        return res.status(401).json({ ok: false, error: 'Acceso denegado. Token no proporcionado.' });
+    }
+
+    jwt.verify(token, JWT_SECRET, (err, decoded) => {
+        if (err) {
+            return res.status(403).json({ ok: false, error: 'Sesión expirada o token inválido. Vuelve a iniciar sesión.' });
+        }
+        req.usuarioToken = decoded;
+        next();
+    });
+}
 
 // 1. REGISTRO CON VALIDACIÓN ESTRICTA DE CAMPOS Y LÍMITES
 app.post('/api/registro', async (req, res) => {
@@ -94,7 +115,7 @@ app.post('/api/registro', async (req, res) => {
     }
 });
 
-// 2. LOGIN CON VALIDACIÓN DE FORMATO Y LÍMITES
+// 2. LOGIN CON EMISIÓN DE TOKEN JWT
 app.post('/api/login', async (req, res) => {
     const { correo, password } = req.body;
     try {
@@ -132,7 +153,14 @@ app.post('/api/login', async (req, res) => {
                 .query('UPDATE Usuarios SET IntentosFallidos = 0, BloqueadoHasta = NULL WHERE UsuarioID = @id');
             
             delete usuario.Password;
-            res.json({ ok: true, usuario });
+
+            const token = jwt.sign(
+                { usuarioID: usuario.UsuarioID, rol: usuario.Rol, sucursalID: usuario.SucursalID },
+                JWT_SECRET,
+                { expiresIn: '12h' }
+            );
+
+            res.json({ ok: true, token, usuario });
         } else {
             const intentos = (usuario.IntentosFallidos || 0) + 1;
             let bloqueo = null;
@@ -156,12 +184,15 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-// 3. CAMBIAR CONTRASEÑA
-app.post('/api/cambiar-password', async (req, res) => {
+// 3. CAMBIAR CONTRASEÑA (PROTEGIDA CON TOKEN)
+app.post('/api/cambiar-password', verificarToken, async (req, res) => {
     const { correo, passwordActual, passwordNueva } = req.body;
     try {
+        if (!passwordNueva || passwordNueva.length < 6 || passwordNueva.length > 50 || /\s/.test(passwordNueva)) {
+            return res.status(400).json({ ok: false, error: 'La nueva contraseña debe tener entre 6 y 50 caracteres sin espacios.' });
+        }
+
         const pool = await sql.connect(config);
-        
         const result = await pool.request()
             .input('correo', sql.NVarChar, correo)
             .query('SELECT Password FROM Usuarios WHERE CorreoGoogle = @correo');
@@ -184,13 +215,14 @@ app.post('/api/cambiar-password', async (req, res) => {
     }
 });
 
-// 4. ENTRADA CON VALIDACIÓN DE QR, GPS EN CALLE PAUCARPATA Y HORA DE PERÚ (UTC-5)
-app.post('/api/entrada', async (req, res) => {
-    const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
+// 4. ENTRADA CON VALIDACIÓN DE TOKEN, QR Y GPS EN CALLE PAUCARPATA
+app.post('/api/entrada', verificarToken, async (req, res) => {
+    const { sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
+    const usuarioID = req.usuarioToken.usuarioID;
+
     try {
         const pool = await sql.connect(config);
         
-        // 1. Obtener datos de la sucursal
         const sucInfo = await pool.request()
             .input('sucID', sql.Int, sucursalID)
             .query('SELECT Nombre, CodigoQR, Latitud, Longitud FROM Sucursales WHERE SucursalID = @sucID');
@@ -199,13 +231,11 @@ app.post('/api/entrada', async (req, res) => {
             return res.status(400).json({ ok: false, error: 'No tienes una sucursal asignada.' });
         }
 
-        // 2. Validar Código QR exacto de la tienda
         const qrEsperado = sucInfo.recordset[0].CodigoQR;
         if (qrEsperado && qrEsperado.trim() !== String(codigoQR || '').trim()) {
             return res.status(400).json({ ok: false, error: `QR incorrecto. Debes escanear el código de ${sucInfo.recordset[0].Nombre} (${qrEsperado}).` });
         }
 
-        // 3. Validar Ubicación GPS (Radio de 120m frente a puerta Ingenierías UNSA - Calle Paucarpata)
         if (lat && lon) {
             const tLat = sucInfo.recordset[0].Latitud;
             const tLon = sucInfo.recordset[0].Longitud;
@@ -221,7 +251,6 @@ app.post('/api/entrada', async (req, res) => {
             return res.status(400).json({ ok: false, error: 'Activa el GPS de tu celular para marcar asistencia.' });
         }
 
-        // 4. Evitar doble registro de entrada en el mismo día (Hora Perú UTC-5)
         const yaMarco = await pool.request()
             .input('u', sql.Int, usuarioID)
             .query("SELECT AsistenciaID FROM Asistencias WHERE UsuarioID = @u AND Fecha = CAST(DATEADD(HOUR, -5, GETUTCDATE()) AS DATE)");
@@ -229,7 +258,6 @@ app.post('/api/entrada', async (req, res) => {
             return res.status(400).json({ ok: false, error: 'Ya registraste tu entrada el día de hoy.' });
         }
 
-        // 5. Calcular Hora de Perú (UTC-5) y Estado
         const userResult = await pool.request()
             .input('id', sql.Int, usuarioID)
             .query("SELECT CONVERT(varchar, HoraEntrada, 108) AS HoraEntrada FROM Usuarios WHERE UsuarioID = @id");
@@ -255,7 +283,6 @@ app.post('/api/entrada', async (req, res) => {
         horaServidor = String(horaServidor);
         const estadoEntrada = horaServidor > horaLimiteStr ? 'Tardanza' : 'Puntual';
 
-        // 6. Guardar con la fecha de Perú para que aparezca de inmediato en el Panel Admin
         await pool.request()
             .input('usuarioID', sql.Int, usuarioID)
             .input('sucursalID', sql.Int, sucursalID)
@@ -272,9 +299,11 @@ app.post('/api/entrada', async (req, res) => {
     }
 });
 
-// 5. SALIDA CON VALIDACIÓN DE QR, GPS Y HORA DE PERÚ (UTC-5)
-app.post('/api/salida', async (req, res) => {
-    const { usuarioID, sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
+// 5. SALIDA CON VALIDACIÓN DE TOKEN, QR Y GPS
+app.post('/api/salida', verificarToken, async (req, res) => {
+    const { sucursalID, modoDemo, codigoQR, lat, lon } = req.body;
+    const usuarioID = req.usuarioToken.usuarioID;
+
     try {
         const pool = await sql.connect(config);
         
@@ -335,8 +364,12 @@ app.post('/api/salida', async (req, res) => {
     }
 });
 
-// 6. PANEL ADMINISTRADORA CON FILTRO DE FECHA (Por defecto HOY en hora Perú UTC-5)
-app.get('/api/panel', async (req, res) => {
+// 6. PANEL ADMINISTRADORA (EXCLUSIVO PARA ROL ADMINISTRADORA CON TOKEN)
+app.get('/api/panel', verificarToken, async (req, res) => {
+    if (req.usuarioToken.rol !== 'Administradora') {
+        return res.status(403).json({ ok: false, error: 'Acceso denegado. Solo la Administradora puede ver este panel.' });
+    }
+
     const { fecha } = req.query;
     try {
         const pool = await sql.connect(config);
@@ -378,15 +411,27 @@ function calcularDistancia(lat1, lon1, lat2, lon2) {
     return R * c;
 }
 
-// 7. ACTUALIZAR PERFIL (Foto, Nombre, Teléfono)
-app.post('/api/actualizar-perfil', async (req, res) => {
-    const { usuarioID, nombre, telefono, foto } = req.body;
+// 7. ACTUALIZAR PERFIL (PROTEGIDA CON TOKEN)
+app.post('/api/actualizar-perfil', verificarToken, async (req, res) => {
+    const { nombre, telefono, foto } = req.body;
+    const usuarioID = req.usuarioToken.usuarioID;
+
     try {
+        const nombreLimpio = String(nombre || '').trim().replace(/\s+/g, ' ');
+        const telefonoLimpio = String(telefono || '').trim();
+
+        if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/.test(nombreLimpio)) {
+            return res.status(400).json({ ok: false, error: 'Nombre inválido: solo letras (3 a 100 caracteres).' });
+        }
+        if (!/^9\d{8}$/.test(telefonoLimpio)) {
+            return res.status(400).json({ ok: false, error: 'Celular inválido: 9 dígitos empezando con 9.' });
+        }
+
         const pool = await sql.connect(config);
         const result = await pool.request()
             .input('id', sql.Int, parseInt(usuarioID))
-            .input('nombre', sql.NVarChar(150), nombre)
-            .input('telefono', sql.VarChar(15), telefono)
+            .input('nombre', sql.NVarChar(150), nombreLimpio)
+            .input('telefono', sql.VarChar(15), telefonoLimpio)
             .input('foto', sql.NVarChar(sql.MAX), foto || null)
             .query(`
                 UPDATE Usuarios 
@@ -406,8 +451,8 @@ app.post('/api/actualizar-perfil', async (req, res) => {
     }
 });
 
-// 8. RANKING DE PUNTUALIDAD
-app.get('/api/ranking', async (req, res) => {
+// 8. RANKING DE PUNTUALIDAD (PROTEGIDA CON TOKEN)
+app.get('/api/ranking', verificarToken, async (req, res) => {
     try {
         const pool = await sql.connect(config);
         const result = await pool.request().query(`

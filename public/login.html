@@ -118,7 +118,6 @@
             </li>
         </ul>
 
-        <!-- CONTENEDOR DE MENSAJES DE ERROR O ÉXITO -->
         <div id="alertaAuth" class="alert d-none text-start small fw-semibold py-2 px-3 mb-3" role="alert"></div>
 
         <div class="tab-content">
@@ -193,7 +192,6 @@
             alertaBox.innerText = '';
         }
 
-        // FILTROS EN TIEMPO REAL AL ESCRIBIR
         function soloLetras(input) {
             const valorOriginal = input.value;
             const filtrado = valorOriginal.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '');
@@ -227,7 +225,7 @@
             }
         }
 
-        // VALIDACIONES ANTES DE ENVIAR LOGIN
+        // INICIAR SESIÓN Y GUARDAR TOKEN JWT
         document.getElementById('formLogin').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
@@ -238,7 +236,7 @@
 
             if (!correo) return mostrarAlerta('Ingresa tu correo electrónico.');
             if (correo.length > 150) return mostrarAlerta('El correo supera el límite de 150 caracteres.');
-            if (!regexCorreo.test(correo)) return mostrarAlerta('El formato del correo electrónico no es válido (ejemplo: usuario@gmail.com).');
+            if (!regexCorreo.test(correo)) return mostrarAlerta('El formato del correo electrónico no es válido.');
             if (!password) return mostrarAlerta('Ingresa tu contraseña.');
             if (password.length < 6) return mostrarAlerta('La contraseña debe tener al menos 6 caracteres.');
             if (password.length > 50) return mostrarAlerta('La contraseña no puede superar los 50 caracteres.');
@@ -256,6 +254,7 @@
                 const data = await res.json();
 
                 if (data.ok) {
+                    localStorage.setItem('token', data.token);
                     localStorage.setItem('usuario', JSON.stringify(data.usuario));
                     if (data.usuario.Rol === 'Administradora') {
                         window.location.href = 'admin.html';
@@ -273,7 +272,7 @@
             }
         });
 
-        // VALIDACIONES ANTES DE ENVIAR REGISTRO
+        // CREAR CUENTA
         document.getElementById('formRegistro').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
@@ -290,25 +289,21 @@
             const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             const regexTelefono = /^9\d{8}$/;
 
-            if (!nombre) return mostrarAlerta('El nombre completo es obligatorio.');
-            if (nombre.length < 3) return mostrarAlerta('El nombre debe tener al menos 3 caracteres.');
-            if (nombre.length > 100) return mostrarAlerta('El nombre no puede superar los 100 caracteres.');
-            if (!regexNombre.test(nombre)) return mostrarAlerta('El nombre solo puede contener letras y espacios (sin números).');
-
-            if (!dni) return mostrarAlerta('El número de DNI es obligatorio.');
-            if (!regexDNI.test(dni)) return mostrarAlerta('El DNI debe contener exactamente 8 dígitos numéricos.');
-
-            if (!correo) return mostrarAlerta('El correo electrónico es obligatorio.');
-            if (correo.length > 150) return mostrarAlerta('El correo no puede superar los 150 caracteres.');
-            if (!regexCorreo.test(correo)) return mostrarAlerta('Ingresa un correo electrónico válido (ejemplo: nombre@gmail.com).');
-
-            if (!password) return mostrarAlerta('Debes crear una contraseña.');
-            if (password.length < 6) return mostrarAlerta('La contraseña debe tener mínimo 6 caracteres.');
-            if (password.length > 50) return mostrarAlerta('La contraseña no puede superar los 50 caracteres.');
-            if (/\s/.test(password)) return mostrarAlerta('La contraseña no puede contener espacios.');
-
-            if (!telefono) return mostrarAlerta('El número de celular es obligatorio.');
-            if (!regexTelefono.test(telefono)) return mostrarAlerta('El celular debe tener 9 dígitos numéricos y empezar con 9.');
+            if (!nombre || nombre.length < 3 || nombre.length > 100 || !regexNombre.test(nombre)) {
+                return mostrarAlerta('El nombre debe tener entre 3 y 100 caracteres y contener solo letras.');
+            }
+            if (!regexDNI.test(dni)) {
+                return mostrarAlerta('El DNI debe contener exactamente 8 dígitos numéricos.');
+            }
+            if (!correo || correo.length > 150 || !regexCorreo.test(correo)) {
+                return mostrarAlerta('Ingresa un correo electrónico válido (máx. 150 caracteres).');
+            }
+            if (!password || password.length < 6 || password.length > 50 || /\s/.test(password)) {
+                return mostrarAlerta('La contraseña debe tener entre 6 y 50 caracteres sin espacios.');
+            }
+            if (!regexTelefono.test(telefono)) {
+                return mostrarAlerta('El celular debe tener 9 dígitos numéricos y empezar con 9.');
+            }
 
             const correosAdmin = ['libreriauni888@gmail.com', '70998210@continental.edu.pe'];
             if (!correosAdmin.includes(correo) && !sucursalID) {

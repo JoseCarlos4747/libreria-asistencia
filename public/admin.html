@@ -3,59 +3,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administradora - Librería Uni</title>
+    <title>Panel de Administración - Librería Uni</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background-color: #f4f6f9; color: #0d3b66; font-family: 'Segoe UI', sans-serif; }
-        .navbar-custom { background-color: #0d3b66; border-bottom: 3px solid #d4af37; }
-        .navbar-brand { color: #ffffff !important; font-weight: bold; }
-        .navbar-brand span { color: #d4af37; }
-        .card-panel { background-color: #ffffff; border-radius: 15px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-        .table thead { background-color: #0d3b66; color: #ffffff; }
-        .btn-gold { background-color: #d4af37; color: #0d3b66; font-weight: 700; border: none; }
-        .btn-gold:hover { background-color: #c29e2f; color: #0d3b66; }
+        :root {
+            --sidebar-bg: #0A3665;
+            --sidebar-active: #235383;
+            --primary-navy: #0A3665;
+            --accent-green: #229954;
+            --card-bg: #F8FAFC;
+            --border-light: #E2E8F0;
+            --text-muted: #64748B;
+        }
+
+        body {
+            background-color: #FFFFFF;
+            color: #1E293B;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar azul marino exacto */
+        .sidebar {
+            width: 240px;
+            background-color: var(--sidebar-bg);
+            color: #FFFFFF;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 0 12px 28px 12px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-link {
+            display: block;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+        }
+
+        .sidebar-link.active {
+            background-color: var(--sidebar-active);
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            padding: 36px 44px;
+            background-color: #FFFFFF;
+            overflow-x: auto;
+        }
+
+        .page-title {
+            color: var(--primary-navy);
+            font-weight: 800;
+            font-size: 1.85rem;
+            margin-bottom: 24px;
+        }
+
+        /* Tarjetas KPI superiores */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 22px 26px;
+        }
+
+        .kpi-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--primary-navy);
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        .kpi-value.green {
+            color: var(--accent-green);
+        }
+
+        .kpi-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Contenedor de tabla */
+        .panel-box {
+            background-color: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 26px 28px;
+        }
+
+        .panel-box-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1E293B;
+            margin: 0;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .table-custom th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+        }
+
+        .table-custom td {
+            padding: 14px 10px;
+            font-size: 0.95rem;
+            color: #1E293B;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .btn-navy {
+            background-color: var(--primary-navy);
+            color: #FFFFFF;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-navy:hover {
+            background-color: #07274a;
+            color: #FFFFFF;
+        }
+
+        .btn-gold {
+            background-color: #d4af37;
+            color: #0A3665;
+            font-weight: 700;
+            border: none;
+        }
+
+        .btn-gold:hover {
+            background-color: #c29e2f;
+            color: #0A3665;
+        }
+
+        @media (max-width: 768px) {
+            .app-layout { flex-direction: column; }
+            .sidebar { width: 100%; padding: 16px; }
+            .sidebar-menu { flex-direction: row; overflow-x: auto; }
+            .main-content { padding: 24px 18px; }
+        }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark navbar-custom mb-4">
-        <div class="container-fluid justify-content-between">
-            <span class="navbar-brand mb-0 h1">Librería <span>Uni</span> | Panel Administradora</span>
-            <button onclick="logout()" class="btn btn-outline-light btn-sm">Cerrar Sesión</button>
-        </div>
-    </nav>
+    <div class="app-layout">
+        <!-- BARRA LATERAL -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">LIBRERÍA UNI</div>
+            <ul class="sidebar-menu">
+                <li><a class="sidebar-link active" onclick="cambiarVista('resumen', this)">Resumen</a></li>
+                <li><a class="sidebar-link" onclick="cambiarVista('asistencias', this)">Asistencias</a></li>
+                <li><a class="sidebar-link" onclick="cambiarVista('personal', this)">Personal</a></li>
+                <li><a class="sidebar-link" onclick="cambiarVista('sucursales', this)">Sucursales</a></li>
+                <li><a class="sidebar-link" onclick="cambiarVista('perfil', this)">Mi perfil</a></li>
+            </ul>
+            <div class="mt-auto pt-4 px-2">
+                <button onclick="logout()" class="btn btn-outline-light btn-sm w-100">Cerrar Sesión</button>
+            </div>
+        </aside>
 
-    <div class="container">
-        <div class="card card-panel p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                <div>
-                    <h4 class="fw-bold mb-0">Control de Asistencia - Calle Paucarpata</h4>
-                    <small class="text-muted" id="subtituloAdmin">Supervisión en tiempo real</small>
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+            <!-- VISTA: RESUMEN Y ASISTENCIAS -->
+            <div id="vista-principal">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h1 class="page-title mb-0" id="tituloVista">Panel de administración</h1>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <input type="date" id="filtroFecha" class="form-control form-control-sm" style="width: auto;" onchange="cargarAsistencias()">
+                        <button onclick="cargarAsistencias()" class="btn btn-sm btn-navy">Actualizar</button>
+                        <button onclick="exportarCSV()" class="btn btn-sm btn-gold">Exportar CSV</button>
+                    </div>
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <input type="date" id="filtroFecha" class="form-control form-control-sm" style="width: auto;" onchange="cargarAsistencias()">
-                    <button onclick="cargarAsistencias()" class="btn btn-sm fw-bold" style="background-color: #0d3b66; color: #ffffff;">Actualizar</button>
-                    <button onclick="exportarCSV()" class="btn btn-sm btn-gold">Exportar CSV</button>
+
+                <!-- 3 TARJETAS KPI -->
+                <div class="kpi-grid" id="contenedorKPI">
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpiLocales">-</div>
+                        <div class="kpi-label">Locales</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value green" id="kpiEmpleados">-</div>
+                        <div class="kpi-label">Empleados</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpiRegistros">-</div>
+                        <div class="kpi-label">Registros hoy</div>
+                    </div>
+                </div>
+
+                <!-- REGISTROS RECIENTES -->
+                <div class="panel-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="panel-box-title" id="tituloTabla">Registros recientes</h2>
+                        <small class="text-muted" id="subtituloAdmin">Supervisión en tiempo real</small>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Sucursal</th>
+                                    <th>Hora</th>
+                                    <th>Estado</th>
+                                    <th class="col-extra">Salida</th>
+                                    <th class="col-extra">Estado Salida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAsistencias">
+                                <tr><td colspan="6" class="text-center py-4 text-muted">Cargando registros...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Empleado</th>
-                            <th>Sucursal</th>
-                            <th>Hora Entrada</th>
-                            <th>Estado Entrada</th>
-                            <th>Hora Salida</th>
-                            <th>Estado Salida</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaAsistencias">
-                        <tr><td colspan="6" class="text-center py-4">Cargando registros...</td></tr>
-                    </tbody>
-                </table>
+            <!-- VISTA: MI PERFIL -->
+            <div id="vista-perfil" style="display: none;">
+                <h1 class="page-title">Mi perfil</h1>
+                <div class="panel-box" style="max-width: 500px;">
+                    <p class="mb-2"><strong>Nombre:</strong> <span id="adminNombre">-</span></p>
+                    <p class="mb-2"><strong>Correo:</strong> <span id="adminCorreo">-</span></p>
+                    <p class="mb-4"><strong>Rol:</strong> Administradora</p>
+                    <button onclick="logout()" class="btn btn-danger btn-sm">Cerrar Sesión</button>
+                </div>
             </div>
-        </div>
+        </main>
     </div>
 
     <script>
@@ -68,6 +293,8 @@
         }
 
         document.getElementById('subtituloAdmin').innerText = `Sesión activa: ${usuario.NombreCompleto}`;
+        document.getElementById('adminNombre').innerText = usuario.NombreCompleto;
+        document.getElementById('adminCorreo').innerText = usuario.CorreoGoogle || '-';
 
         const ahoraPeru = new Date(new Date().getTime() - (5 * 60 * 60 * 1000));
         document.getElementById('filtroFecha').value = ahoraPeru.toISOString().split('T')[0];
@@ -80,10 +307,93 @@
             }[m]));
         }
 
+        function cambiarVista(vista, el) {
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            el.classList.add('active');
+
+            const vistaPrincipal = document.getElementById('vista-principal');
+            const vistaPerfil = document.getElementById('vista-perfil');
+            const kpi = document.getElementById('contenedorKPI');
+            const titulo = document.getElementById('tituloVista');
+            const tituloTabla = document.getElementById('tituloTabla');
+
+            if (vista === 'perfil') {
+                vistaPrincipal.style.display = 'none';
+                vistaPerfil.style.display = 'block';
+                return;
+            }
+
+            vistaPrincipal.style.display = 'block';
+            vistaPerfil.style.display = 'none';
+
+            if (vista === 'resumen') {
+                titulo.innerText = 'Panel de administración';
+                tituloTabla.innerText = 'Registros recientes';
+                kpi.style.display = 'grid';
+                renderizarTabla(registrosActuales);
+            } else if (vista === 'asistencias') {
+                titulo.innerText = 'Control de asistencias';
+                tituloTabla.innerText = 'Historial completo del día';
+                kpi.style.display = 'none';
+                renderizarTabla(registrosActuales);
+            } else if (vista === 'personal') {
+                titulo.innerText = 'Personal activo';
+                tituloTabla.innerText = 'Empleados registrados hoy';
+                kpi.style.display = 'none';
+                renderizarTabla(registrosActuales);
+            } else if (vista === 'sucursales') {
+                titulo.innerText = 'Sucursales';
+                tituloTabla.innerText = 'Actividad por local';
+                kpi.style.display = 'none';
+                renderizarTabla(registrosActuales);
+            }
+        }
+
+        function actualizarKPIs(registros) {
+            const localesUnicos = new Set(registros.map(r => r.Sucursal).filter(Boolean));
+            const empleadosUnicos = new Set(registros.map(r => r.NombreCompleto).filter(Boolean));
+
+            document.getElementById('kpiLocales').innerText = localesUnicos.size || 0;
+            document.getElementById('kpiEmpleados').innerText = empleadosUnicos.size || 0;
+            document.getElementById('kpiRegistros').innerText = registros.length;
+        }
+
+        function renderizarTabla(registros) {
+            const tbody = document.getElementById('tablaAsistencias');
+            tbody.innerHTML = '';
+
+            if (registros.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No hay registros de asistencia para la fecha seleccionada.</td></tr>';
+                return;
+            }
+
+            registros.forEach(reg => {
+                const colorEstado = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
+                const textoEstado = `<span style="color: ${colorEstado}; font-weight: 600;">${escaparHTML(reg.EstadoEntrada || '-')}</span>`;
+
+                let badgeSalida = '<span class="text-muted">En turno</span>';
+                if (reg.EstadoSalida) {
+                    badgeSalida = reg.EstadoSalida === 'Normal'
+                        ? '<span style="color: #0A3665; font-weight: 600;">Normal</span>'
+                        : '<span style="color: #d97706; font-weight: 600;">Anticipada</span>';
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-semibold">${escaparHTML(reg.NombreCompleto)}</td>
+                        <td>${escaparHTML(reg.Sucursal)}</td>
+                        <td>${reg.HoraEntrada || '-'}</td>
+                        <td>${textoEstado}</td>
+                        <td>${reg.HoraSalida || '-'}</td>
+                        <td>${badgeSalida}</td>
+                    </tr>`;
+            });
+        }
+
         async function cargarAsistencias() {
             const fecha = document.getElementById('filtroFecha').value;
             const tbody = document.getElementById('tablaAsistencias');
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Consultando registros...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Consultando registros...</td></tr>';
 
             try {
                 const url = fecha ? `/api/panel?fecha=${fecha}` : '/api/panel';
@@ -95,35 +405,8 @@
 
                 const data = await res.json();
                 registrosActuales = data.data || [];
-                tbody.innerHTML = '';
-
-                if (registrosActuales.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No hay registros de asistencia para la fecha seleccionada.</td></tr>';
-                    return;
-                }
-
-                registrosActuales.forEach(reg => {
-                    const badgeEntrada = reg.EstadoEntrada === 'Puntual' 
-                        ? '<span class="badge bg-success">Puntual</span>' 
-                        : '<span class="badge bg-danger">Tardanza</span>';
-                    
-                    let badgeSalida = '<span class="badge bg-secondary">En turno</span>';
-                    if (reg.EstadoSalida) {
-                        badgeSalida = reg.EstadoSalida === 'Normal' 
-                            ? '<span class="badge bg-primary">Normal</span>' 
-                            : '<span class="badge bg-warning text-dark">Anticipada</span>';
-                    }
-
-                    tbody.innerHTML += `
-                        <tr>
-                            <td class="fw-semibold">${escaparHTML(reg.NombreCompleto)}</td>
-                            <td>${escaparHTML(reg.Sucursal)}</td>
-                            <td>${reg.HoraEntrada || '-'}</td>
-                            <td>${badgeEntrada}</td>
-                            <td>${reg.HoraSalida || '-'}</td>
-                            <td>${badgeSalida}</td>
-                        </tr>`;
-                });
+                actualizarKPIs(registrosActuales);
+                renderizarTabla(registrosActuales);
             } catch (err) {
                 tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Error de conexión con el servidor.</td></tr>';
             }

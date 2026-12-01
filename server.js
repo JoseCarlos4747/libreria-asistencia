@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const sql = require('mssql');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
@@ -30,10 +30,10 @@ function esNombreReal(nombre) {
     const palabras = String(nombre || '').trim().replace(/\s+/g, ' ').split(' ');
     if (palabras.length < 2 || palabras.length > 5) return false;
     return palabras.every(p =>
-        /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]{2,25}$/.test(p) &&
-        /[aeiouáéíóúAEIOUÁÉÍÓÚ]/.test(p) &&
-        !/([a-zA-ZáéíóúÁÉÍÓÚñÑ])\1{2,}/i.test(p) &&
-        !/[^aeiouáéíóúAEIOUÁÉÍÓÚ]{5,}/i.test(p)
+        /^[a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘Ã¼Ãœ]{2,25}$/.test(p) &&
+        /[aeiouÃ¡Ã©Ã­Ã³ÃºAEIOUÃÃ‰ÃÃ“Ãš]/.test(p) &&
+        !/([a-zA-ZÃ¡Ã©Ã­Ã³ÃºÃÃ‰ÃÃ“ÃšÃ±Ã‘])\1{2,}/i.test(p) &&
+        !/[^aeiouÃ¡Ã©Ã­Ã³ÃºAEIOUÃÃ‰ÃÃ“Ãš]{5,}/i.test(p)
     );
 }
 
@@ -62,7 +62,7 @@ function obtenerHoraPeru() {
     return { fecha, hora };
 }
 
-// MIDDLEWARE DE VERIFICACIÓN DE TOKEN JWT
+// MIDDLEWARE DE VERIFICACIÃ“N DE TOKEN JWT
 function verificarToken(req, res, next) {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -73,14 +73,14 @@ function verificarToken(req, res, next) {
 
     jwt.verify(token, JWT_SECRET, (err, decoded) => {
         if (err) {
-            return res.status(403).json({ ok: false, error: 'Sesión expirada o token inválido. Vuelve a iniciar sesión.' });
+            return res.status(403).json({ ok: false, error: 'SesiÃ³n expirada o token invÃ¡lido. Vuelve a iniciar sesiÃ³n.' });
         }
         req.usuarioToken = decoded;
         next();
     });
 }
 
-// 1. REGISTRO CON VALIDACIÓN ESTRICTA DE CAMPOS Y DOMINIOS
+// 1. REGISTRO CON VALIDACIÃ“N ESTRICTA DE CAMPOS Y DOMINIOS
 app.post('/api/registro', async (req, res) => {
     const { nombre, dni, correo, password, telefono, sucursalID, rol } = req.body;
     try {
@@ -91,19 +91,19 @@ app.post('/api/registro', async (req, res) => {
         const telefonoLimpio = String(telefono || '').trim();
 
         if (!esNombreReal(nombreLimpio)) {
-            return res.status(400).json({ ok: false, error: 'Ingresa un nombre y apellido reales válidos (mínimo 2 palabras, solo letras).' });
+            return res.status(400).json({ ok: false, error: 'Ingresa un nombre y apellido reales vÃ¡lidos (mÃ­nimo 2 palabras, solo letras).' });
         }
         if (!/^\d{8}$/.test(dniLimpio)) {
-            return res.status(400).json({ ok: false, error: 'DNI inválido: debe tener exactamente 8 dígitos numéricos.' });
+            return res.status(400).json({ ok: false, error: 'DNI invÃ¡lido: debe tener exactamente 8 dÃ­gitos numÃ©ricos.' });
         }
         if (correoLimpio.length > 150 || !esCorreoPermitido(correoLimpio)) {
             return res.status(400).json({ ok: false, error: 'Dominio de correo no permitido. Usa @gmail.com, @continental.edu.pe, @hotmail.com, @outlook.com o @libreriauni.com.' });
         }
         if (passwordStr.length < 6 || passwordStr.length > 50 || /\s/.test(passwordStr)) {
-            return res.status(400).json({ ok: false, error: 'Contraseña inválida: debe tener entre 6 y 50 caracteres sin espacios.' });
+            return res.status(400).json({ ok: false, error: 'ContraseÃ±a invÃ¡lida: debe tener entre 6 y 50 caracteres sin espacios.' });
         }
         if (!/^9\d{8}$/.test(telefonoLimpio)) {
-            return res.status(400).json({ ok: false, error: 'Celular inválido: debe tener 9 dígitos numéricos y empezar con 9.' });
+            return res.status(400).json({ ok: false, error: 'Celular invÃ¡lido: debe tener 9 dÃ­gitos numÃ©ricos y empezar con 9.' });
         }
 
         const pool = await sql.connect(config);
@@ -115,9 +115,9 @@ app.post('/api/registro', async (req, res) => {
 
         if (check.recordset.length > 0) {
             if (check.recordset[0].CorreoGoogle === correoLimpio) {
-                return res.status(400).json({ ok: false, error: 'Este correo electrónico ya está registrado.' });
+                return res.status(400).json({ ok: false, error: 'Este correo electrÃ³nico ya estÃ¡ registrado.' });
             }
-            return res.status(400).json({ ok: false, error: 'Este número de DNI ya está registrado en el sistema.' });
+            return res.status(400).json({ ok: false, error: 'Este nÃºmero de DNI ya estÃ¡ registrado en el sistema.' });
         }
 
         const correosAdmin = ['libreriauni888@gmail.com', '70998210@continental.edu.pe'];
@@ -151,7 +151,7 @@ app.post('/api/registro', async (req, res) => {
     }
 });
 
-// 2. LOGIN CON EMISIÓN DE TOKEN JWT Y PROTECCIÓN ANTI-FUERZA BRUTA
+// 2. LOGIN CON EMISIÃ“N DE TOKEN JWT Y PROTECCIÃ“N ANTI-FUERZA BRUTA
 app.post('/api/login', async (req, res) => {
     const { correo, password } = req.body;
     try {
@@ -159,10 +159,10 @@ app.post('/api/login', async (req, res) => {
         const passwordStr = String(password || '');
 
         if (!correoLimpio || correoLimpio.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoLimpio)) {
-            return res.status(400).json({ ok: false, error: 'Ingresa un correo electrónico válido.' });
+            return res.status(400).json({ ok: false, error: 'Ingresa un correo electrÃ³nico vÃ¡lido.' });
         }
         if (passwordStr.length < 6 || passwordStr.length > 50) {
-            return res.status(400).json({ ok: false, error: 'La contraseña debe tener entre 6 y 50 caracteres.' });
+            return res.status(400).json({ ok: false, error: 'La contraseÃ±a debe tener entre 6 y 50 caracteres.' });
         }
 
         const pool = await sql.connect(config);
@@ -176,7 +176,7 @@ app.post('/api/login', async (req, res) => {
             `);
 
         if (result.recordset.length === 0) {
-            return res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos.' });
+            return res.status(401).json({ ok: false, error: 'Correo o contraseÃ±a incorrectos.' });
         }
 
         const usuario = result.recordset[0];
@@ -195,7 +195,7 @@ app.post('/api/login', async (req, res) => {
                 .input('intentos', sql.Int, nuevosIntentos)
                 .query(`UPDATE Usuarios SET IntentosFallidos = @intentos, BloqueadoHasta = ${bloquear} WHERE UsuarioID = @id`);
 
-            return res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos.' });
+            return res.status(401).json({ ok: false, error: 'Correo o contraseÃ±a incorrectos.' });
         }
 
         await pool.request()
@@ -218,7 +218,7 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-// 2B. RECUPERAR CONTRASEÑA (VERIFICACIÓN DE IDENTIDAD: CORREO + DNI + CELULAR)
+// 2B. RECUPERAR CONTRASEÃ‘A (VERIFICACIÃ“N DE IDENTIDAD: CORREO + DNI + CELULAR)
 app.post('/api/recuperar-password', async (req, res) => {
     const { correo, dni, telefono, passwordNueva } = req.body;
     try {
@@ -228,10 +228,10 @@ app.post('/api/recuperar-password', async (req, res) => {
         const passStr = String(passwordNueva || '');
 
         if (!esCorreoPermitido(correoLimpio) || !/^\d{8}$/.test(dniLimpio) || !/^9\d{8}$/.test(telefonoLimpio)) {
-            return res.status(400).json({ ok: false, error: 'Datos de verificación inválidos.' });
+            return res.status(400).json({ ok: false, error: 'Datos de verificaciÃ³n invÃ¡lidos.' });
         }
         if (passStr.length < 6 || passStr.length > 50 || /\s/.test(passStr)) {
-            return res.status(400).json({ ok: false, error: 'La nueva contraseña debe tener entre 6 y 50 caracteres sin espacios.' });
+            return res.status(400).json({ ok: false, error: 'La nueva contraseÃ±a debe tener entre 6 y 50 caracteres sin espacios.' });
         }
 
         const pool = await sql.connect(config);
@@ -253,13 +253,13 @@ app.post('/api/recuperar-password', async (req, res) => {
             .input('pass', sql.NVarChar(255), hashNueva)
             .query('UPDATE Usuarios SET Password = @pass, IntentosFallidos = 0, BloqueadoHasta = NULL WHERE UsuarioID = @id');
 
-        res.json({ ok: true, mensaje: 'Contraseña restablecida correctamente. Ya puedes iniciar sesión.' });
+        res.json({ ok: true, mensaje: 'ContraseÃ±a restablecida correctamente. Ya puedes iniciar sesiÃ³n.' });
     } catch (err) {
         res.status(500).json({ ok: false, error: err.message });
     }
 });
 
-// 3. CAMBIAR CONTRASEÑA (DESDE MI PERFIL CON TOKEN)
+// 3. CAMBIAR CONTRASEÃ‘A (DESDE MI PERFIL CON TOKEN)
 app.post('/api/cambiar-password', verificarToken, async (req, res) => {
     const { passwordActual, passwordNueva } = req.body;
     const usuarioID = req.usuarioToken.usuarioID;
@@ -267,7 +267,7 @@ app.post('/api/cambiar-password', verificarToken, async (req, res) => {
     try {
         const nuevaStr = String(passwordNueva || '');
         if (nuevaStr.length < 6 || nuevaStr.length > 50 || /\s/.test(nuevaStr)) {
-            return res.status(400).json({ ok: false, error: 'La nueva contraseña debe tener entre 6 y 50 caracteres sin espacios.' });
+            return res.status(400).json({ ok: false, error: 'La nueva contraseÃ±a debe tener entre 6 y 50 caracteres sin espacios.' });
         }
 
         const pool = await sql.connect(config);
@@ -281,7 +281,7 @@ app.post('/api/cambiar-password', verificarToken, async (req, res) => {
 
         const coincide = await bcrypt.compare(String(passwordActual || ''), result.recordset[0].Password);
         if (!coincide) {
-            return res.status(400).json({ ok: false, error: 'La contraseña actual es incorrecta.' });
+            return res.status(400).json({ ok: false, error: 'La contraseÃ±a actual es incorrecta.' });
         }
 
         const salt = await bcrypt.genSalt(10);
@@ -292,7 +292,7 @@ app.post('/api/cambiar-password', verificarToken, async (req, res) => {
             .input('pass', sql.NVarChar(255), hashNueva)
             .query('UPDATE Usuarios SET Password = @pass WHERE UsuarioID = @id');
 
-        res.json({ ok: true, mensaje: 'Contraseña actualizada correctamente.' });
+        res.json({ ok: true, mensaje: 'ContraseÃ±a actualizada correctamente.' });
     } catch (err) {
         res.status(500).json({ ok: false, error: err.message });
     }
@@ -315,13 +315,13 @@ app.post('/api/entrada', verificarToken, async (req, res) => {
 
         const sucursal = sucRes.recordset[0];
         if (sucursal.CodigoQR && String(codigoQR || '').trim() !== sucursal.CodigoQR) {
-            return res.status(400).json({ ok: false, error: `Código QR inválido para ${sucursal.Nombre}.` });
+            return res.status(400).json({ ok: false, error: `CÃ³digo QR invÃ¡lido para ${sucursal.Nombre}.` });
         }
 
         if (!modoDemo && sucursal.Latitud && sucursal.Longitud && lat && lon) {
             const distancia = calcularDistancia(lat, lon, parseFloat(sucursal.Latitud), parseFloat(sucursal.Longitud));
-            if (distancia > 300) {
-                return res.status(400).json({ ok: false, error: `Estás fuera del rango de la tienda (${Math.round(distancia)} m).` });
+            if (distancia > 70) {
+                return res.status(400).json({ ok: false, error: `EstÃ¡s fuera del rango de la tienda (${Math.round(distancia)} m).` });
             }
         }
 
@@ -332,7 +332,7 @@ app.post('/api/entrada', verificarToken, async (req, res) => {
             .query('SELECT AsistenciaID FROM Asistencias WHERE UsuarioID = @uid AND Fecha = @fecha');
 
         if (dup.recordset.length > 0) {
-            return res.status(400).json({ ok: false, error: 'Ya registraste tu entrada el día de hoy.' });
+            return res.status(400).json({ ok: false, error: 'Ya registraste tu entrada el dÃ­a de hoy.' });
         }
 
         const estado = hora <= '08:05:00' ? 'Puntual' : 'Tardanza';
@@ -371,7 +371,7 @@ app.post('/api/salida', verificarToken, async (req, res) => {
 
         const sucursal = sucRes.recordset[0];
         if (sucursal.CodigoQR && String(codigoQR || '').trim() !== sucursal.CodigoQR) {
-            return res.status(400).json({ ok: false, error: `Código QR inválido para ${sucursal.Nombre}.` });
+            return res.status(400).json({ ok: false, error: `CÃ³digo QR invÃ¡lido para ${sucursal.Nombre}.` });
         }
 
         const { fecha, hora } = obtenerHoraPeru();
@@ -436,7 +436,7 @@ app.get('/api/panel', verificarToken, async (req, res) => {
     }
 });
 
-// 6B. LISTADO DE LAS 6 TIENDAS CON PERSONAL Y MÉTRICAS DEL DÍA
+// 6B. LISTADO DE LAS 6 TIENDAS CON PERSONAL Y MÃ‰TRICAS DEL DÃA
 app.get('/api/tiendas', verificarToken, async (req, res) => {
     if (req.usuarioToken.rol !== 'Administradora') {
         return res.status(403).json({ ok: false, error: 'Acceso denegado.' });
@@ -472,7 +472,7 @@ app.get('/api/tiendas', verificarToken, async (req, res) => {
     }
 });
 
-// 6C. GESTIÓN DE PERSONAL POR ADMINISTRADORA (LISTAR, ROTAR DE TIENDA O DAR DE BAJA)
+// 6C. GESTIÃ“N DE PERSONAL POR ADMINISTRADORA (LISTAR, ROTAR DE TIENDA O DAR DE BAJA)
 app.get('/api/empleados', verificarToken, async (req, res) => {
     if (req.usuarioToken.rol !== 'Administradora') return res.status(403).json({ ok: false, error: 'Acceso denegado.' });
     try {
@@ -495,7 +495,7 @@ app.put('/api/empleados/:id/tienda', verificarToken, async (req, res) => {
     const uid = parseInt(req.params.id);
     const nuevaTienda = parseInt(req.body.sucursalID);
     if (isNaN(uid) || isNaN(nuevaTienda) || nuevaTienda < 1 || nuevaTienda > 6) {
-        return res.status(400).json({ ok: false, error: 'Tienda inválida.' });
+        return res.status(400).json({ ok: false, error: 'Tienda invÃ¡lida.' });
     }
     try {
         const pool = await sql.connect(config);
@@ -512,7 +512,7 @@ app.put('/api/empleados/:id/tienda', verificarToken, async (req, res) => {
 app.delete('/api/empleados/:id', verificarToken, async (req, res) => {
     if (req.usuarioToken.rol !== 'Administradora') return res.status(403).json({ ok: false, error: 'Acceso denegado.' });
     const uid = parseInt(req.params.id);
-    if (isNaN(uid)) return res.status(400).json({ ok: false, error: 'ID inválido.' });
+    if (isNaN(uid)) return res.status(400).json({ ok: false, error: 'ID invÃ¡lido.' });
     try {
         const pool = await sql.connect(config);
         await pool.request().input('uid', sql.Int, uid).query('DELETE FROM Asistencias WHERE UsuarioID = @uid');
@@ -533,10 +533,10 @@ app.post('/api/actualizar-perfil', verificarToken, async (req, res) => {
         const telefonoLimpio = String(telefono || '').trim();
 
         if (!esNombreReal(nombreLimpio)) {
-            return res.status(400).json({ ok: false, error: 'Ingresa un nombre y apellido reales válidos (mínimo 2 palabras).' });
+            return res.status(400).json({ ok: false, error: 'Ingresa un nombre y apellido reales vÃ¡lidos (mÃ­nimo 2 palabras).' });
         }
         if (!/^9\d{8}$/.test(telefonoLimpio)) {
-            return res.status(400).json({ ok: false, error: 'Celular inválido: 9 dígitos empezando con 9.' });
+            return res.status(400).json({ ok: false, error: 'Celular invÃ¡lido: 9 dÃ­gitos empezando con 9.' });
         }
 
         const pool = await sql.connect(config);
@@ -600,7 +600,7 @@ app.get('/api/ranking/detalle/:usuarioId', verificarToken, async (req, res) => {
     const { mes } = req.query;
 
     if (isNaN(usuarioId)) {
-        return res.status(400).json({ ok: false, error: 'ID de usuario inválido.' });
+        return res.status(400).json({ ok: false, error: 'ID de usuario invÃ¡lido.' });
     }
 
     try {

@@ -379,7 +379,7 @@ app.get('/api/panel', verificarToken, async (req, res) => {
     try {
         const pool = await sql.connect(config);
         const request = pool.request();
-        
+
         let filtroFecha = "WHERE A.Fecha = CAST(DATEADD(HOUR, -5, GETUTCDATE()) AS DATE)";
         if (fecha) {
             request.input('fecha', sql.Date, fecha);
@@ -387,7 +387,7 @@ app.get('/api/panel', verificarToken, async (req, res) => {
         }
 
         const result = await request.query(`
-            SELECT A.AsistenciaID, U.NombreCompleto, S.Nombre AS Sucursal, 
+            SELECT A.AsistenciaID, U.UsuarioID, U.NombreCompleto, S.Nombre AS Sucursal, 
                    CONVERT(varchar, A.HoraEntrada, 108) AS HoraEntrada, 
                    CONVERT(varchar, A.HoraSalida, 108) AS HoraSalida,
                    A.EstadoEntrada, A.EstadoSalida
@@ -397,10 +397,46 @@ app.get('/api/panel', verificarToken, async (req, res) => {
             ${filtroFecha}
             ORDER BY A.HoraEntrada DESC
         `);
-        
+
         res.json({ ok: true, data: result.recordset });
-    } catch (err) { 
-        res.status(500).json({ ok: false, error: err.message }); 
+    } catch (err) {
+        res.status(500).json({ ok: false, error: err.message });
+    }
+});
+
+// 6B. LISTADO DE LAS 6 TIENDAS CON PERSONAL Y MÉTRICAS DEL DÍA
+app.get('/api/tiendas', verificarToken, async (req, res) => {
+    if (req.usuarioToken.rol !== 'Administradora') {
+        return res.status(403).json({ ok: false, error: 'Acceso denegado.' });
+    }
+
+    const { fecha } = req.query;
+    try {
+        const pool = await sql.connect(config);
+        const request = pool.request();
+
+        let condicionFecha = "A.Fecha = CAST(DATEADD(HOUR, -5, GETUTCDATE()) AS DATE)";
+        if (fecha) {
+            request.input('fecha', sql.Date, fecha);
+            condicionFecha = "A.Fecha = @fecha";
+        }
+
+        const result = await request.query(`
+            SELECT S.SucursalID, S.Nombre, S.Direccion, S.CodigoQR,
+                   COUNT(DISTINCT U.UsuarioID) AS PersonalAsignado,
+                   STRING_AGG(U.NombreCompleto, ', ') AS Empleados,
+                   COUNT(CASE WHEN A.EstadoEntrada = 'Puntual' THEN 1 END) AS Puntuales,
+                   COUNT(CASE WHEN A.EstadoEntrada = 'Tardanza' THEN 1 END) AS Tardanzas
+            FROM Sucursales S
+            LEFT JOIN Usuarios U ON U.SucursalID = S.SucursalID AND U.Rol = 'Empleado'
+            LEFT JOIN Asistencias A ON A.UsuarioID = U.UsuarioID AND ${condicionFecha}
+            GROUP BY S.SucursalID, S.Nombre, S.Direccion, S.CodigoQR
+            ORDER BY S.SucursalID ASC
+        `);
+
+        res.json({ ok: true, data: result.recordset });
+    } catch (err) {
+        res.status(500).json({ ok: false, error: err.message });
     }
 });
 
@@ -416,6 +452,17 @@ function calcularDistancia(lat1, lon1, lat2, lon2) {
     return R * c;
 }
 
+function esNombreReal(nombre) {
+    const palabras = nombre.split(' ');
+    if (palabras.length < 2 || palabras.length > 5) return false;
+    return palabras.every(p =>
+        /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]{2,25}$/.test(p) &&
+        /[aeiouáéíóúAEIOUÁÉÍÓÚ]/.test(p) &&
+        !/([a-zA-ZáéíóúÁÉÍÓÚñÑ])\1{2,}/i.test(p) &&
+        !/[^aeiouáéíóúAEIOUÁÉÍÓÚ]{5,}/i.test(p)
+    );
+}
+
 // 7. ACTUALIZAR PERFIL (PROTEGIDA CON TOKEN)
 app.post('/api/actualizar-perfil', verificarToken, async (req, res) => {
     const { nombre, telefono, foto } = req.body;
@@ -425,8 +472,8 @@ app.post('/api/actualizar-perfil', verificarToken, async (req, res) => {
         const nombreLimpio = String(nombre || '').trim().replace(/\s+/g, ' ');
         const telefonoLimpio = String(telefono || '').trim();
 
-        if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/.test(nombreLimpio)) {
-            return res.status(400).json({ ok: false, error: 'Nombre inválido: solo letras (3 a 100 caracteres).' });
+        if (!esNombreReal(nombreLimpio)) {
+            return res.status(400).json({ ok: false, error: 'Ingresa un nombre y apellido reales válidos (mínimo 2 palabras).' });
         }
         if (!/^9\d{8}$/.test(telefonoLimpio)) {
             return res.status(400).json({ ok: false, error: 'Celular inválido: 9 dígitos empezando con 9.' });
@@ -451,27 +498,79 @@ app.post('/api/actualizar-perfil', verificarToken, async (req, res) => {
         }
 
         res.json({ ok: true, fotoGuardada: foto || null });
-    } catch (err) { 
-        res.status(500).json({ ok: false, error: err.message }); 
+    } catch (err) {
+        res.status(500).json({ ok: false, error: err.message });
     }
 });
 
-// 8. RANKING DE PUNTUALIDAD (PROTEGIDA CON TOKEN)
+// 8. RANKING MENSUAL DE PUNTUALIDAD (PROTEGIDA CON TOKEN)
 app.get('/api/ranking', verificarToken, async (req, res) => {
+    const { mes } = req.query; // Formato YYYY-MM opcional
     try {
         const pool = await sql.connect(config);
-        const result = await pool.request().query(`
-            SELECT U.NombreCompleto, 
-                   COUNT(CASE WHEN A.EstadoEntrada = 'Puntual' THEN 1 END) AS Puntuales
+        const request = pool.request();
+
+        let condicionMes = "YEAR(A.Fecha) = YEAR(DATEADD(HOUR, -5, GETUTCDATE())) AND MONTH(A.Fecha) = MONTH(DATEADD(HOUR, -5, GETUTCDATE()))";
+        if (mes && /^\d{4}-\d{2}$/.test(mes)) {
+            const [anio, numMes] = mes.split('-');
+            request.input('anio', sql.Int, parseInt(anio));
+            request.input('numMes', sql.Int, parseInt(numMes));
+            condicionMes = "YEAR(A.Fecha) = @anio AND MONTH(A.Fecha) = @numMes";
+        }
+
+        const result = await request.query(`
+            SELECT U.UsuarioID, U.NombreCompleto,
+                   COUNT(CASE WHEN A.EstadoEntrada = 'Puntual' THEN 1 END) AS Puntuales,
+                   COUNT(CASE WHEN A.EstadoEntrada = 'Tardanza' THEN 1 END) AS Tardanzas
             FROM Usuarios U
-            LEFT JOIN Asistencias A ON U.UsuarioID = A.UsuarioID
+            LEFT JOIN Asistencias A ON U.UsuarioID = A.UsuarioID AND ${condicionMes}
             WHERE U.Rol = 'Empleado'
-            GROUP BY U.NombreCompleto
-            ORDER BY Puntuales DESC
+            GROUP BY U.UsuarioID, U.NombreCompleto
+            ORDER BY Puntuales DESC, Tardanzas ASC, U.NombreCompleto ASC
         `);
         res.json({ ok: true, data: result.recordset });
-    } catch (err) { 
-        res.status(500).json({ ok: false, error: err.message }); 
+    } catch (err) {
+        res.status(500).json({ ok: false, error: err.message });
+    }
+});
+
+// 8B. HISTORIAL MENSUAL INDIVIDUAL AL HACER CLIC EN UN EMPLEADO DEL RANKING
+app.get('/api/ranking/detalle/:usuarioId', verificarToken, async (req, res) => {
+    const usuarioId = parseInt(req.params.usuarioId);
+    const { mes } = req.query;
+
+    if (isNaN(usuarioId)) {
+        return res.status(400).json({ ok: false, error: 'ID de usuario inválido.' });
+    }
+
+    try {
+        const pool = await sql.connect(config);
+        const request = pool.request().input('uid', sql.Int, usuarioId);
+
+        let condicionMes = "YEAR(A.Fecha) = YEAR(DATEADD(HOUR, -5, GETUTCDATE())) AND MONTH(A.Fecha) = MONTH(DATEADD(HOUR, -5, GETUTCDATE()))";
+        if (mes && /^\d{4}-\d{2}$/.test(mes)) {
+            const [anio, numMes] = mes.split('-');
+            request.input('anio', sql.Int, parseInt(anio));
+            request.input('numMes', sql.Int, parseInt(numMes));
+            condicionMes = "YEAR(A.Fecha) = @anio AND MONTH(A.Fecha) = @numMes";
+        }
+
+        const result = await request.query(`
+            SELECT CONVERT(varchar(10), A.Fecha, 23) AS Fecha,
+                   S.Nombre AS Tienda,
+                   CONVERT(varchar, A.HoraEntrada, 108) AS HoraEntrada,
+                   CONVERT(varchar, A.HoraSalida, 108) AS HoraSalida,
+                   A.EstadoEntrada,
+                   A.EstadoSalida
+            FROM Asistencias A
+            JOIN Sucursales S ON A.SucursalID = S.SucursalID
+            WHERE A.UsuarioID = @uid AND ${condicionMes}
+            ORDER BY A.Fecha DESC
+        `);
+
+        res.json({ ok: true, data: result.recordset });
+    } catch (err) {
+        res.status(500).json({ ok: false, error: err.message });
     }
 });
 

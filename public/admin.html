@@ -18,28 +18,27 @@
                 <li><button type="button" class="sidebar-link active" onclick="cambiarVista('resumen', this)">Resumen</button></li>
                 <li><button type="button" class="sidebar-link" onclick="cambiarVista('asistencias', this)">Asistencias</button></li>
                 <li><button type="button" class="sidebar-link" onclick="cambiarVista('personal', this)">Personal</button></li>
-                <li><button type="button" class="sidebar-link" onclick="cambiarVista('sucursales', this)">Sucursales</button></li>
+                <li><button type="button" class="sidebar-link" onclick="cambiarVista('tiendas', this)">Tiendas</button></li>
                 <li><button type="button" class="sidebar-link" onclick="cambiarVista('perfil', this)">Mi perfil</button></li>
             </ul>
         </aside>
 
         <main class="main-content">
-            <!-- BARRA SUPERIOR DE FILTRO (VISIBLE EN RESUMEN/ASISTENCIAS/PERSONAL/SUCURSALES) -->
             <div id="barra-filtros" class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
                 <h1 class="page-title" id="tituloVista">Panel de administración</h1>
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <input type="date" id="filtroFecha" aria-label="Filtrar por fecha" class="form-control form-control-sm" style="width: auto;" onchange="cargarAsistencias()">
-                    <button type="button" onclick="cargarAsistencias()" class="btn btn-sm btn-navy">Actualizar</button>
+                    <input type="date" id="filtroFecha" aria-label="Filtrar por fecha" class="form-control form-control-sm" style="width: auto;" onchange="recargarTodo()">
+                    <button type="button" onclick="recargarTodo()" class="btn btn-sm btn-navy">Actualizar</button>
                     <button type="button" onclick="exportarCSV()" class="btn btn-sm btn-gold">Exportar CSV</button>
                 </div>
             </div>
 
-            <!-- VISTA 1: RESUMEN (KPI + TABLA COMPACTA) -->
+            <!-- VISTA 1: RESUMEN -->
             <div id="vista-resumen">
                 <div class="kpi-grid">
                     <div class="kpi-card">
-                        <div class="kpi-value" id="kpiLocales">-</div>
-                        <div class="kpi-label">Locales</div>
+                        <div class="kpi-value" id="kpiLocales">6</div>
+                        <div class="kpi-label">Tiendas</div>
                     </div>
                     <div class="kpi-card">
                         <div class="kpi-value green" id="kpiEmpleados">-</div>
@@ -54,14 +53,14 @@
                 <div class="panel-box">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h2 class="panel-box-title mb-0">Registros recientes</h2>
-                        <small class="text-muted" id="subtituloAdmin">Supervisión en tiempo real</small>
+                        <small id="subtituloAdmin" style="color: var(--text-muted);">Supervisión en tiempo real</small>
                     </div>
                     <div class="table-responsive">
                         <table class="table-custom">
                             <thead>
                                 <tr>
                                     <th scope="col">Empleado</th>
-                                    <th scope="col">Sucursal</th>
+                                    <th scope="col">Tienda</th>
                                     <th scope="col">Hora</th>
                                     <th scope="col">Estado</th>
                                 </tr>
@@ -74,7 +73,7 @@
                 </div>
             </div>
 
-            <!-- VISTA 2: ASISTENCIAS (TABLA DETALLADA COMPLETA) -->
+            <!-- VISTA 2: ASISTENCIAS -->
             <div id="vista-asistencias" style="display: none;">
                 <div class="panel-box">
                     <h2 class="panel-box-title">Historial detallado de jornada</h2>
@@ -83,7 +82,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col">Empleado</th>
-                                    <th scope="col">Sucursal</th>
+                                    <th scope="col">Tienda</th>
                                     <th scope="col">Hora Entrada</th>
                                     <th scope="col">Estado Entrada</th>
                                     <th scope="col">Hora Salida</th>
@@ -96,42 +95,89 @@
                 </div>
             </div>
 
-            <!-- VISTA 3: PERSONAL (TARJETAS POR COLABORADOR) -->
+            <!-- VISTA 3: PERSONAL -->
             <div id="vista-personal" style="display: none;">
                 <div class="entity-grid" id="gridPersonal"></div>
             </div>
 
-            <!-- VISTA 4: SUCURSALES (RESUMEN POR TIENDA DE CALLE PAUCARPATA) -->
-            <div id="vista-sucursales" style="display: none;">
-                <div class="entity-grid" id="gridSucursales"></div>
+            <!-- VISTA 4: LAS 6 TIENDAS DE CALLE PAUCARPATA -->
+            <div id="vista-tiendas" style="display: none;">
+                <div class="entity-grid" id="gridTiendas"></div>
             </div>
 
-            <!-- VISTA 5: MI PERFIL -->
+            <!-- VISTA 5: MI PERFIL (MISMA ESTRUCTURA QUE EMPLEADO) -->
             <div id="vista-perfil" style="display: none;">
-                <h1 class="page-title mb-4">Mi perfil</h1>
-                <div class="panel-box" style="max-width: 500px;">
-                    <p class="mb-2"><strong>Nombre:</strong> <span id="adminNombre">-</span></p>
-                    <p class="mb-2"><strong>Correo:</strong> <span id="adminCorreo">-</span></p>
-                    <p class="mb-4"><strong>Rol:</strong> Administradora</p>
-                    <button type="button" onclick="logout()" class="btn btn-danger btn-sm">Cerrar Sesión</button>
+                <h1 class="page-title mb-4">Mi perfil y ajustes</h1>
+                <div class="panel-box" style="max-width: 540px;">
+                    <div class="text-center mb-3">
+                        <img id="fotoPerfilVista" alt="Avatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-pic">
+                        <input type="file" id="inputFoto" aria-label="Cambiar foto de perfil" class="form-control form-control-sm mt-2" accept="image/*" onchange="subirFoto(event)">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="perfil-nombre" class="small fw-bold">Nombre y Apellido</label>
+                        <input type="text" id="perfil-nombre" class="form-control mb-2" maxlength="100">
+
+                        <label for="perfil-telefono" class="small fw-bold">Teléfono</label>
+                        <input type="text" id="perfil-telefono" class="form-control mb-2" maxlength="9">
+
+                        <label for="perfil-correo" class="small fw-bold">Correo (No editable)</label>
+                        <input type="email" id="perfil-correo" class="form-control mb-3" disabled>
+                    </div>
+
+                    <button type="button" id="btnGuardarPerfil" onclick="guardarPerfil()" class="btn w-100 mb-2 fw-bold btn-navy">Guardar Cambios</button>
+                    <button type="button" onclick="cambiarPassword()" class="btn w-100 mb-4 fw-bold btn-gold">Cambiar Contraseña</button>
+
+                    <hr style="border-color: var(--border-color);">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">Modo Oscuro</span>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="switchTema" aria-label="Activar modo oscuro" onchange="cambiarTema()">
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
     </div>
 
+    <div class="toast-container position-fixed top-50 start-50 translate-middle p-3" style="z-index: 1090;">
+        <div id="toastMensaje" class="toast align-items-center text-white border-0 shadow-lg" role="alert" style="background-color: #0A3665; border: 2px solid #d4af37 !important; border-radius: 12px;">
+            <div class="d-flex align-items-center px-3 py-2">
+                <div class="toast-body fw-bold p-1" id="toastTexto">Cambios guardados</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="app.js"></script>
     <script>
+        inicializarTema();
         const usuario = verificarSesion('Administradora');
         if (usuario) {
             document.getElementById('subtituloAdmin').innerText = `Sesión activa: ${usuario.NombreCompleto}`;
-            document.getElementById('adminNombre').innerText = usuario.NombreCompleto;
-            document.getElementById('adminCorreo').innerText = usuario.CorreoGoogle || '-';
+            document.getElementById('perfil-nombre').value = usuario.NombreCompleto;
+            document.getElementById('perfil-telefono').value = usuario.Telefono || '';
+            document.getElementById('perfil-correo').value = usuario.CorreoGoogle || '-';
+            const foto = (usuario.FotoPerfil && usuario.FotoPerfil.startsWith('data:image')) ? usuario.FotoPerfil : 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+            document.getElementById('fotoPerfilVista').src = foto;
         }
 
         const ahoraPeru = new Date(Date.now() - (5 * 60 * 60 * 1000));
         document.getElementById('filtroFecha').value = ahoraPeru.toISOString().split('T')[0];
 
         let registrosActuales = [];
+
+        function cambiarTema() {
+            aplicarTemaInstantaneo(document.getElementById('switchTema').checked);
+        }
+
+        function mostrarToast(texto, esError = false) {
+            const toastEl = document.getElementById('toastMensaje');
+            toastEl.style.backgroundColor = esError ? '#dc3545' : '#0A3665';
+            document.getElementById('toastTexto').innerText = texto;
+            new bootstrap.Toast(toastEl, { delay: 3000 }).show();
+        }
 
         function cambiarVista(vista, el) {
             document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
@@ -140,7 +186,7 @@
             const esPerfil = vista === 'perfil';
             document.getElementById('barra-filtros').style.display = esPerfil ? 'none' : 'flex';
 
-            ['resumen', 'asistencias', 'personal', 'sucursales', 'perfil'].forEach(v => {
+            ['resumen', 'asistencias', 'personal', 'tiendas', 'perfil'].forEach(v => {
                 document.getElementById(`vista-${v}`).style.display = (v === vista) ? 'block' : 'none';
             });
 
@@ -148,26 +194,22 @@
                 resumen: 'Panel de administración',
                 asistencias: 'Control de asistencias',
                 personal: 'Personal en turno',
-                sucursales: 'Sucursales - Calle Paucarpata'
+                tiendas: 'Tiendas - Calle Paucarpata'
             };
             if (!esPerfil) document.getElementById('tituloVista').innerText = titulos[vista];
         }
 
         function renderizarVistas(registros) {
-            // 1. KPIs
-            document.getElementById('kpiLocales').innerText = new Set(registros.map(r => r.Sucursal).filter(Boolean)).size;
             document.getElementById('kpiEmpleados').innerText = new Set(registros.map(r => r.NombreCompleto).filter(Boolean)).size;
             document.getElementById('kpiRegistros').innerText = registros.length;
 
             if (!registros.length) {
                 document.getElementById('tablaResumen').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Sin registros para esta fecha.</td></tr>';
                 document.getElementById('tablaAsistencias').innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Sin registros para esta fecha.</td></tr>';
-                document.getElementById('gridPersonal').innerHTML = '<p class="text-muted">No hay personal registrado en esta fecha.</p>';
-                document.getElementById('gridSucursales').innerHTML = '<p class="text-muted">Sin actividad en sucursales.</p>';
+                document.getElementById('gridPersonal').innerHTML = '<p class="text-muted">No hay personal con marcación registrada en esta fecha.</p>';
                 return;
             }
 
-            // 2. Tabla Resumen (4 columnas limpias como el mockup)
             document.getElementById('tablaResumen').innerHTML = registros.map(reg => {
                 const color = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
                 return `<tr>
@@ -178,7 +220,6 @@
                 </tr>`;
             }).join('');
 
-            // 3. Tabla Asistencias (6 columnas completas)
             document.getElementById('tablaAsistencias').innerHTML = registros.map(reg => {
                 const color = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
                 let salidaHtml = '<span class="text-muted">En turno</span>';
@@ -196,36 +237,17 @@
                 </tr>`;
             }).join('');
 
-            // 4. Vista Personal (Tarjetas por empleado)
             document.getElementById('gridPersonal').innerHTML = registros.map(reg => {
                 const color = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
                 return `<div class="entity-card">
-                    <div class="fw-bold fs-6 mb-1" style="color:#0A3665;">${escaparHTML(reg.NombreCompleto)}</div>
-                    <div class="small text-muted mb-2">${escaparHTML(reg.Sucursal)}</div>
+                    <div class="fw-bold fs-6 mb-1">${escaparHTML(reg.NombreCompleto)}</div>
+                    <div class="small mb-2" style="color: var(--text-muted);">${escaparHTML(reg.Sucursal)}</div>
                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                         <span class="small">Ingreso: <strong>${escaparHTML(reg.HoraEntrada || '-')}</strong></span>
                         <span class="small fw-bold" style="color:${color};">${escaparHTML(reg.EstadoEntrada || '-')}</span>
                     </div>
                 </div>`;
             }).join('');
-
-            // 5. Vista Sucursales (Agrupado por tienda)
-            const porTienda = {};
-            registros.forEach(r => {
-                const s = r.Sucursal || 'Sin sucursal';
-                if (!porTienda[s]) porTienda[s] = { total: 0, puntuales: 0, tardanzas: 0 };
-                porTienda[s].total++;
-                if (r.EstadoEntrada === 'Puntual') porTienda[s].puntuales++;
-                else porTienda[s].tardanzas++;
-            });
-
-            document.getElementById('gridSucursales').innerHTML = Object.entries(porTienda).map(([nombre, stats]) => `
-                <div class="entity-card">
-                    <div class="fw-bold mb-2" style="color:#0A3665;">${escaparHTML(nombre)}</div>
-                    <div class="d-flex justify-content-between small mb-1"><span>Total asistencias:</span><strong>${stats.total}</strong></div>
-                    <div class="d-flex justify-content-between small mb-1"><span style="color:#229954;">Puntuales:</span><strong>${stats.puntuales}</strong></div>
-                    <div class="d-flex justify-content-between small"><span style="color:#dc3545;">Tardanzas:</span><strong>${stats.tardanzas}</strong></div>
-                </div>`).join('');
         }
 
         async function cargarAsistencias() {
@@ -241,20 +263,136 @@
             }
         }
 
+        async function cargarTiendas() {
+            const fecha = document.getElementById('filtroFecha').value;
+            const grid = document.getElementById('gridTiendas');
+            try {
+                const res = await fetch(fecha ? `/api/tiendas?fecha=${fecha}` : '/api/tiendas', { headers: getHeadersAuth() });
+                if (res.status === 401 || res.status === 403) return logout();
+                const data = await res.json();
+                const tiendas = data.data || [];
+                document.getElementById('kpiLocales').innerText = tiendas.length || 6;
+
+                grid.innerHTML = tiendas.map(t => {
+                    const abierta = (t.Puntuales + t.Tardanzas) > 0;
+                    const badgeEstado = abierta
+                        ? '<span class="badge" style="background-color:#229954;">Con actividad</span>'
+                        : '<span class="badge bg-secondary">Sin marcaciones</span>';
+
+                    return `<div class="entity-card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <div class="fw-bold fs-6">${escaparHTML(t.Nombre)}</div>
+                            ${badgeEstado}
+                        </div>
+                        <div class="small mb-2" style="color: var(--text-muted);">${escaparHTML(t.Direccion)}</div>
+                        <div class="small mb-2"><strong>Código QR:</strong> <code>${escaparHTML(t.CodigoQR || '-')}</code></div>
+                        <div class="small mb-3"><strong>Personal (${t.PersonalAsignado}):</strong> ${escaparHTML(t.Empleados || 'Sin asignar')}</div>
+                        <div class="d-flex justify-content-between small pt-2 border-top">
+                            <span style="color:#229954;">Puntuales: <strong>${t.Puntuales}</strong></span>
+                            <span style="color:#dc3545;">Tardanzas: <strong>${t.Tardanzas}</strong></span>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch {
+                grid.innerHTML = '<p class="text-danger">Error al cargar las tiendas.</p>';
+            }
+        }
+
+        function recargarTodo() {
+            cargarAsistencias();
+            cargarTiendas();
+        }
+
+        function subirFoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 250;
+                    const scale = Math.min(max / img.width, max / img.height, 1);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    document.getElementById('fotoPerfilVista').src = canvas.toDataURL('image/jpeg', 0.8);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function guardarPerfil() {
+            const btn = document.getElementById('btnGuardarPerfil');
+            const nombre = document.getElementById('perfil-nombre').value.trim().replace(/\s+/g, ' ');
+            const telefono = document.getElementById('perfil-telefono').value.trim();
+            const errorNombre = validarNombreReal(nombre);
+            if (errorNombre) return mostrarToast(errorNombre, true);
+
+            const fotoSrc = document.getElementById('fotoPerfilVista').src;
+            const foto = fotoSrc.startsWith('data:image') ? fotoSrc : null;
+
+            btn.disabled = true;
+            btn.innerText = 'Guardando...';
+            try {
+                const res = await fetch('/api/actualizar-perfil', {
+                    method: 'POST',
+                    headers: getHeadersAuth(),
+                    body: JSON.stringify({ nombre, telefono, foto })
+                });
+                if (res.status === 401 || res.status === 403) return logout();
+                const data = await res.json();
+                if (data.ok) {
+                    Object.assign(usuario, { NombreCompleto: nombre, Telefono: telefono, FotoPerfil: foto });
+                    localStorage.setItem('usuario', JSON.stringify(usuario));
+                    document.getElementById('subtituloAdmin').innerText = `Sesión activa: ${nombre}`;
+                    mostrarToast('Cambios guardados');
+                } else {
+                    mostrarToast('Error: ' + data.error, true);
+                }
+            } catch {
+                mostrarToast('Error de conexión al guardar', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Guardar Cambios';
+            }
+        }
+
+        async function cambiarPassword() {
+            const actual = prompt('Ingresa tu contraseña actual:');
+            if (!actual) return;
+            const nueva = prompt('Ingresa tu NUEVA contraseña (6 a 50 caracteres):');
+            if (!nueva) return;
+            const res = await fetch('/api/cambiar-password', {
+                method: 'POST',
+                headers: getHeadersAuth(),
+                body: JSON.stringify({ correo: usuario.CorreoGoogle, passwordActual: actual, passwordNueva: nueva })
+            });
+            if (res.status === 401 || res.status === 403) return logout();
+            const data = await res.json();
+            if (data.ok) {
+                mostrarToast('Contraseña actualizada');
+                setTimeout(logout, 3000);
+            } else {
+                mostrarToast('Error: ' + data.error, true);
+            }
+        }
+
         function exportarCSV() {
             if (!registrosActuales.length) return alert('No hay datos para exportar.');
             const fecha = document.getElementById('filtroFecha').value || 'hoy';
             const filas = registrosActuales.map(r =>
                 `"${r.NombreCompleto}","${r.Sucursal}","${r.HoraEntrada || ''}","${r.EstadoEntrada || ''}","${r.HoraSalida || ''}","${r.EstadoSalida || 'En turno'}"`
             );
-            const csv = 'Empleado,Sucursal,Hora Entrada,Estado Entrada,Hora Salida,Estado Salida\n' + filas.join('\n');
+            const csv = 'Empleado,Tienda,Hora Entrada,Estado Entrada,Hora Salida,Estado Salida\n' + filas.join('\n');
             const link = document.createElement('a');
             link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
             link.download = `Asistencia_LibreriaUni_${fecha}.csv`;
             link.click();
         }
 
-        cargarAsistencias();
+        recargarTodo();
     </script>
 </body>
 </html>

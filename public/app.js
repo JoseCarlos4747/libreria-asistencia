@@ -21,6 +21,42 @@ function escaparHTML(texto) {
     }[m]));
 }
 
+function validarNombreReal(nombre) {
+    const limpio = String(nombre || '').trim().replace(/\s+/g, ' ');
+    const palabras = limpio.split(' ');
+    if (palabras.length < 2 || palabras.length > 5) {
+        return 'Ingresa al menos un nombre y un apellido reales (ej. Juan Pérez).';
+    }
+    for (const p of palabras) {
+        if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]{2,25}$/.test(p)) {
+            return 'Cada nombre o apellido debe tener entre 2 y 25 letras.';
+        }
+        if (!/[aeiouáéíóúAEIOUÁÉÍÓÚ]/.test(p) || /([a-zA-ZáéíóúÁÉÍÓÚñÑ])\1{2,}/i.test(p) || /[^aeiouáéíóúAEIOUÁÉÍÓÚ]{5,}/i.test(p)) {
+            return 'El nombre ingresado no parece válido. Evita combinaciones aleatorias de letras.';
+        }
+    }
+    return null;
+}
+
+function aplicarTemaInstantaneo(esOscuro) {
+    if (esOscuro) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.body.setAttribute('data-theme', 'dark');
+        localStorage.setItem('tema', 'dark');
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.body.removeAttribute('data-theme');
+        localStorage.setItem('tema', 'light');
+    }
+}
+
+function inicializarTema() {
+    const esOscuro = localStorage.getItem('tema') === 'dark';
+    aplicarTemaInstantaneo(esOscuro);
+    const sw = document.getElementById('switchTema');
+    if (sw) sw.checked = esOscuro;
+}
+
 function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');

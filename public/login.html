@@ -86,7 +86,7 @@
             padding: 12px;
             font-weight: 700;
             width: 100%;
-            transition: 0.25s;
+            transition: background-color 0.25s, color 0.25s;
         }
         .btn-primary-custom:hover {
             background-color: #07274a;
@@ -124,6 +124,7 @@
         <div id="alertaAuth" class="alert d-none text-start small fw-semibold py-2 px-3 mb-3" role="alert"></div>
 
         <div class="tab-content">
+            <!-- FORMULARIO INGRESAR -->
             <div class="tab-pane fade show active" id="login-pane" role="tabpanel">
                 <form id="formLogin" novalidate>
                     <div class="mb-3 text-start">
@@ -136,11 +137,12 @@
                 </form>
             </div>
 
+            <!-- FORMULARIO CREAR CUENTA -->
             <div class="tab-pane fade" id="register-pane" role="tabpanel">
                 <form id="formRegistro" novalidate>
                     <div class="mb-2 text-start">
-                        <input type="text" id="reg-nombre" aria-label="Nombre completo" class="form-control" placeholder="Nombre completo" maxlength="100" oninput="soloLetras(this)" required>
-                        <span class="field-hint">Solo letras y espacios (3 a 100 caracteres)</span>
+                        <input type="text" id="reg-nombre" aria-label="Nombre y apellido" class="form-control" placeholder="Nombre y apellido (ej. Juan Pérez)" maxlength="100" oninput="soloLetras(this)" required>
+                        <span class="field-hint">Mínimo un nombre y un apellido reales (solo letras)</span>
                     </div>
                     <div class="mb-2 text-start">
                         <input type="text" id="reg-dni" aria-label="DNI" class="form-control" placeholder="DNI (8 dígitos)" maxlength="8" inputmode="numeric" oninput="soloNumeros(this, 8)" required>
@@ -175,9 +177,17 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+
+        // Autoredirección si ya existe sesión activa con token JWT válido
+        const tokenActivo = localStorage.getItem('token');
+        const userActivo = JSON.parse(localStorage.getItem('usuario') || 'null');
+        if (tokenActivo && userActivo) {
+            window.location.href = userActivo.Rol === 'Administradora' ? 'admin.html' : 'empleado.html';
         }
 
         const alertaBox = document.getElementById('alertaAuth');
@@ -217,6 +227,7 @@
             }
         }
 
+        // INICIAR SESIÓN Y GUARDAR TOKEN JWT
         document.getElementById('formLogin').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
@@ -258,6 +269,7 @@
             }
         });
 
+        // CREAR CUENTA
         document.getElementById('formRegistro').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
@@ -269,9 +281,9 @@
             const telefono = document.getElementById('reg-telefono').value.trim();
             const sucursalID = document.getElementById('reg-sucursal').value;
 
-            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/.test(nombre)) {
-                return mostrarAlerta('El nombre debe tener entre 3 y 100 letras.');
-            }
+            const errorNombre = validarNombreReal(nombre);
+            if (errorNombre) return mostrarAlerta(errorNombre);
+
             if (!/^\d{8}$/.test(dni)) {
                 return mostrarAlerta('El DNI debe contener exactamente 8 dígitos numéricos.');
             }

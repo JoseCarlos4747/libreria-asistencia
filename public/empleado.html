@@ -15,15 +15,14 @@
                 <button type="button" onclick="logout()" class="btn-logout-top">Cerrar Sesión</button>
             </div>
             <ul class="sidebar-menu">
-                <li><button type="button" class="sidebar-link active" onclick="mostrarSeccion('resumen', this)">Resumen</button></li>
-                <li><button type="button" class="sidebar-link" onclick="mostrarSeccion('asistencias', this)">Asistencias</button></li>
-                <li><button type="button" class="sidebar-link" onclick="mostrarSeccion('ranking', this)">Ranking</button></li>
+                <li><button type="button" class="sidebar-link active" onclick="mostrarSeccion('resumen', this)">Asistencia</button></li>
+                <li><button type="button" class="sidebar-link" onclick="mostrarSeccion('ranking', this)">Ranking Mensual</button></li>
                 <li><button type="button" class="sidebar-link" onclick="mostrarSeccion('perfil', this)">Mi perfil</button></li>
             </ul>
         </aside>
 
         <main class="main-content">
-            <!-- SECCIÓN 1: RESUMEN -->
+            <!-- SECCIÓN 1: ASISTENCIA (LO PRIMERO QUE APARECE) -->
             <section id="sec-resumen">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
                     <h1 class="page-title">Mi asistencia</h1>
@@ -35,6 +34,23 @@
                     </div>
                 </div>
 
+                <!-- 1° BLOQUE DE MARCACIÓN -->
+                <div class="panel-box">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div>
+                            <h2 class="panel-box-title mb-1">Marcar asistencia de hoy</h2>
+                            <small style="color: var(--text-muted);">Escanea el código QR de tu tienda con ubicación GPS activa</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" onclick="abrirEscaner('entrada')" class="btn btn-entrada">MARCAR ENTRADA</button>
+                            <button type="button" onclick="abrirEscaner('salida')" class="btn btn-salida">MARCAR SALIDA</button>
+                        </div>
+                    </div>
+                    <div id="reader" style="max-width: 340px; display:none; margin-top: 18px; border-radius: 12px; overflow: hidden;"></div>
+                    <div id="mensaje" class="mt-3"></div>
+                </div>
+
+                <!-- 2° TARJETAS KPI -->
                 <div class="kpi-grid">
                     <div class="kpi-card">
                         <div class="kpi-value" id="kpiHoraEntrada">--:--</div>
@@ -50,21 +66,7 @@
                     </div>
                 </div>
 
-                <div class="panel-box">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                        <div>
-                            <h2 class="panel-box-title mb-1">Registro rápido</h2>
-                            <small style="color: var(--text-muted);">Escanea el código QR de tu sucursal con GPS activo</small>
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" onclick="abrirEscaner('entrada')" class="btn btn-entrada">MARCAR ENTRADA</button>
-                            <button type="button" onclick="abrirEscaner('salida')" class="btn btn-salida">MARCAR SALIDA</button>
-                        </div>
-                    </div>
-                    <div id="reader" style="max-width: 340px; display:none; margin-top: 18px; border-radius: 12px; overflow: hidden;"></div>
-                    <div id="mensaje" class="mt-3"></div>
-                </div>
-
+                <!-- 3° REGISTROS RECIENTES -->
                 <div class="panel-box">
                     <h2 class="panel-box-title">Registros recientes</h2>
                     <div class="table-responsive">
@@ -72,7 +74,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col">Empleado</th>
-                                    <th scope="col">Sucursal</th>
+                                    <th scope="col">Tienda</th>
                                     <th scope="col">Hora</th>
                                     <th scope="col">Estado</th>
                                 </tr>
@@ -85,36 +87,48 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 2: ASISTENCIAS -->
-            <section id="sec-asistencias" style="display: none;">
-                <h1 class="page-title mb-4">Control de asistencia</h1>
-                <div class="panel-box">
-                    <h2 class="panel-box-title">Escáner QR de jornada</h2>
-                    <p style="color: var(--text-muted);">Selecciona el tipo de marcación y enfoca el código QR de tu tienda en Calle Paucarpata.</p>
-                    <div class="d-flex flex-wrap gap-3 mb-3">
-                        <button type="button" onclick="abrirEscaner('entrada', 'reader-asistencias', 'mensaje-asistencias')" class="btn btn-entrada">MARCAR ENTRADA</button>
-                        <button type="button" onclick="abrirEscaner('salida', 'reader-asistencias', 'mensaje-asistencias')" class="btn btn-salida">MARCAR SALIDA</button>
-                    </div>
-                    <div id="reader-asistencias" style="max-width: 340px; display:none; margin-top: 16px; border-radius: 12px; overflow: hidden;"></div>
-                    <div id="mensaje-asistencias" class="mt-3"></div>
-                </div>
-            </section>
-
-            <!-- SECCIÓN 3: RANKING (SEPARADA DE PERFIL) -->
+            <!-- SECCIÓN 2: RANKING MENSUAL CON DETALLE AL HACER CLIC -->
             <section id="sec-ranking" style="display: none;">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h1 class="page-title">Ranking de puntualidad</h1>
-                    <button type="button" onclick="cargarRanking()" class="btn btn-sm btn-navy">Actualizar</button>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                    <h1 class="page-title">Ranking mensual de puntualidad</h1>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="month" id="filtroMesRanking" aria-label="Seleccionar mes" class="form-control form-control-sm" style="width: auto;" onchange="cargarRanking()">
+                        <button type="button" onclick="cargarRanking()" class="btn btn-sm btn-navy">Actualizar</button>
+                    </div>
                 </div>
+
                 <div class="panel-box">
-                    <p class="small mb-3" style="color: var(--text-muted);">Top colaboradores con mayor cantidad de ingresos puntuales (antes de las 08:00).</p>
+                    <p class="small mb-3" style="color: var(--text-muted);">Haz clic sobre cualquier colaborador (o sobre <strong>Tú</strong>) para ver su historial completo de horarios del mes.</p>
                     <div id="listaRanking">
                         <p class="text-muted">Cargando ranking...</p>
                     </div>
                 </div>
+
+                <!-- DETALLE MENSUAL DESPLEGABLE AL HACER CLIC -->
+                <div id="cajaDetalleRanking" class="panel-box" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="panel-box-title mb-0" id="tituloDetalleRanking">Historial del mes</h2>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('cajaDetalleRanking').style.display='none'">Cerrar detalle</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fecha</th>
+                                    <th scope="col">Tienda</th>
+                                    <th scope="col">Entrada</th>
+                                    <th scope="col">Estado Entrada</th>
+                                    <th scope="col">Salida</th>
+                                    <th scope="col">Estado Salida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDetalleRanking"></tbody>
+                        </table>
+                    </div>
+                </div>
             </section>
 
-            <!-- SECCIÓN 4: MI PERFIL (SEPARADA DE RANKING) -->
+            <!-- SECCIÓN 3: MI PERFIL -->
             <section id="sec-perfil" style="display: none;">
                 <h1 class="page-title mb-4">Mi perfil y ajustes</h1>
                 <div class="panel-box" style="max-width: 540px;">
@@ -124,7 +138,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="perfil-nombre" class="small fw-bold">Nombre Completo</label>
+                        <label for="perfil-nombre" class="small fw-bold">Nombre y Apellido</label>
                         <input type="text" id="perfil-nombre" class="form-control mb-2" maxlength="100">
 
                         <label for="perfil-telefono" class="small fw-bold">Teléfono</label>
@@ -162,8 +176,13 @@
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="app.js"></script>
     <script>
+        inicializarTema();
         const usuario = verificarSesion('Empleado');
-        const hoyKey = usuario ? `asistencia_${usuario.UsuarioID || usuario.CorreoGoogle}_${new Date().toISOString().split('T')[0]}` : '';
+        const ahoraPeru = new Date(Date.now() - (5 * 60 * 60 * 1000));
+        const hoyISO = ahoraPeru.toISOString().split('T')[0];
+        const hoyKey = usuario ? `asistencia_${usuario.UsuarioID || usuario.CorreoGoogle}_${hoyISO}` : '';
+
+        document.getElementById('filtroMesRanking').value = hoyISO.slice(0, 7);
 
         if (usuario) {
             document.getElementById('nombreUsuario').innerText = `Hola, ${usuario.NombreCompleto}`;
@@ -180,7 +199,7 @@
             document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
             if (btn) btn.classList.add('active');
 
-            ['resumen', 'asistencias', 'ranking', 'perfil'].forEach(sec => {
+            ['resumen', 'ranking', 'perfil'].forEach(sec => {
                 document.getElementById(`sec-${sec}`).style.display = (sec === nombre) ? 'block' : 'none';
             });
 
@@ -189,7 +208,12 @@
 
         function irAPerfil() {
             const botones = document.querySelectorAll('.sidebar-link');
-            mostrarSeccion('perfil', botones[3]);
+            mostrarSeccion('perfil', botones[2]);
+        }
+
+        function cambiarTema() {
+            const isDark = document.getElementById('switchTema').checked;
+            aplicarTemaInstantaneo(isDark);
         }
 
         function actualizarTarjetasYTabla(reg) {
@@ -204,10 +228,10 @@
             let filas = '';
             if (reg.horaEntrada) {
                 const color = reg.estadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
-                filas += `<tr><td class="fw-semibold">${escaparHTML(usuario.NombreCompleto)}</td><td>Sucursal #${usuario.SucursalID || 1}</td><td>${escaparHTML(reg.horaEntrada)}</td><td style="color:${color};font-weight:600;">${escaparHTML(reg.estadoEntrada)} (Entrada)</td></tr>`;
+                filas += `<tr><td class="fw-semibold">${escaparHTML(usuario.NombreCompleto)}</td><td>Tienda ${usuario.SucursalID || 1}</td><td>${escaparHTML(reg.horaEntrada)}</td><td style="color:${color};font-weight:600;">${escaparHTML(reg.estadoEntrada)} (Entrada)</td></tr>`;
             }
             if (reg.horaSalida) {
-                filas += `<tr><td class="fw-semibold">${escaparHTML(usuario.NombreCompleto)}</td><td>Sucursal #${usuario.SucursalID || 1}</td><td>${escaparHTML(reg.horaSalida)}</td><td style="color:#0A3665;font-weight:600;">${escaparHTML(reg.estadoSalida)} (Salida)</td></tr>`;
+                filas += `<tr><td class="fw-semibold">${escaparHTML(usuario.NombreCompleto)}</td><td>Tienda ${usuario.SucursalID || 1}</td><td>${escaparHTML(reg.horaSalida)}</td><td style="color:#0A3665;font-weight:600;">${escaparHTML(reg.estadoSalida)} (Salida)</td></tr>`;
             }
             if (filas) tbody.innerHTML = filas;
         }
@@ -225,34 +249,23 @@
             document.getElementById('fotoPerfilVista').src = foto;
         }
 
-        if (localStorage.getItem('tema') === 'dark') {
-            document.body.setAttribute('data-theme', 'dark');
-            document.getElementById('switchTema').checked = true;
-        }
-
-        function cambiarTema() {
-            const isDark = document.getElementById('switchTema').checked;
-            document.body.toggleAttribute('data-theme', isDark);
-            localStorage.setItem('tema', isDark ? 'dark' : 'light');
-        }
-
         let qrScanner = null;
-        function abrirEscaner(tipo, readerId = 'reader', msgId = 'mensaje') {
-            const readerEl = document.getElementById(readerId);
+        function abrirEscaner(tipo) {
+            const readerEl = document.getElementById('reader');
             readerEl.style.display = 'block';
-            qrScanner = new Html5Qrcode(readerId);
+            qrScanner = new Html5Qrcode('reader');
             qrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 250 } },
                 (decodedText) => {
                     qrScanner.stop().then(() => {
                         readerEl.style.display = 'none';
-                        procesarAsistencia(tipo, decodedText, msgId);
+                        procesarAsistencia(tipo, decodedText);
                     });
                 }
             ).catch(err => mostrarToast('Error al abrir cámara: ' + err, true));
         }
 
-        function procesarAsistencia(tipo, qrLeido, msgId) {
-            const msgEl = document.getElementById(msgId);
+        function procesarAsistencia(tipo, qrLeido) {
+            const msgEl = document.getElementById('mensaje');
             msgEl.innerHTML = '<div class="alert alert-info mb-0">Validando GPS y Token...</div>';
             navigator.geolocation.getCurrentPosition(async (position) => {
                 const res = await fetch(`/api/${tipo}`, {
@@ -305,8 +318,11 @@
 
         async function guardarPerfil() {
             const btn = document.getElementById('btnGuardarPerfil');
-            const nombre = document.getElementById('perfil-nombre').value;
-            const telefono = document.getElementById('perfil-telefono').value;
+            const nombre = document.getElementById('perfil-nombre').value.trim().replace(/\s+/g, ' ');
+            const telefono = document.getElementById('perfil-telefono').value.trim();
+            const errorNombre = validarNombreReal(nombre);
+            if (errorNombre) return mostrarToast(errorNombre, true);
+
             const fotoSrc = document.getElementById('fotoPerfilVista').src;
             const foto = fotoSrc.startsWith('data:image') ? fotoSrc : null;
 
@@ -357,20 +373,66 @@
         }
 
         async function cargarRanking() {
+            const mes = document.getElementById('filtroMesRanking').value;
             const contenedor = document.getElementById('listaRanking');
-            contenedor.innerHTML = '<p class="text-muted">Consultando ranking...</p>';
-            const res = await fetch('/api/ranking', { headers: getHeadersAuth() });
+            contenedor.innerHTML = '<p class="text-muted">Consultando ranking mensual...</p>';
+
+            const res = await fetch(`/api/ranking?mes=${mes}`, { headers: getHeadersAuth() });
             if (res.status === 401 || res.status === 403) return logout();
             const data = await res.json();
             const colores = ['#d4af37', '#94a3b8', '#cd7f32', '#0A3665'];
-            contenedor.innerHTML = (data.data || []).map((user, idx) => `
-                <div class="ranking-item d-flex justify-content-between align-items-center">
+
+            contenedor.innerHTML = (data.data || []).map((user, idx) => {
+                const esYo = (usuario && (user.UsuarioID === usuario.UsuarioID || user.NombreCompleto === usuario.NombreCompleto));
+                const etiquetaNombre = esYo ? 'Tú' : escaparHTML(user.NombreCompleto);
+                const estiloFila = esYo ? 'background-color: rgba(212, 175, 55, 0.14); border-radius: 10px; padding: 12px 10px;' : '';
+
+                return `
+                <button type="button" onclick="verDetalleMensual(${user.UsuarioID}, '${escaparHTML(etiquetaNombre)}')" class="ranking-item w-100 border-0 bg-transparent text-start d-flex justify-content-between align-items-center" style="cursor:pointer; color:inherit; ${estiloFila}">
                     <div class="d-flex align-items-center gap-2">
                         <span class="badge rounded-pill" style="background-color:${colores[idx] || colores[3]};color:#fff;">#${idx + 1}</span>
-                        <span class="fw-semibold">${escaparHTML(user.NombreCompleto)}</span>
+                        <span class="fw-bold">${etiquetaNombre}</span>
+                        <small style="color: var(--text-muted);">(ver horarios)</small>
                     </div>
-                    <span class="badge" style="background-color:#0A3665;color:#d4af37;">${user.Puntuales} Puntuales</span>
-                </div>`).join('');
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge" style="background-color:#229954;color:#fff;">${user.Puntuales} Puntuales</span>
+                        <span class="badge bg-secondary">${user.Tardanzas || 0} Tardanzas</span>
+                    </div>
+                </button>`;
+            }).join('');
+        }
+
+        async function verDetalleMensual(usuarioId, etiqueta) {
+            const mes = document.getElementById('filtroMesRanking').value;
+            const caja = document.getElementById('cajaDetalleRanking');
+            const tbody = document.getElementById('tablaDetalleRanking');
+            document.getElementById('tituloDetalleRanking').innerText = `Historial mensual de: ${etiqueta} (${mes})`;
+            caja.style.display = 'block';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted">Cargando registros del mes...</td></tr>';
+
+            const res = await fetch(`/api/ranking/detalle/${usuarioId}?mes=${mes}`, { headers: getHeadersAuth() });
+            if (res.status === 401 || res.status === 403) return logout();
+            const data = await res.json();
+            const filas = data.data || [];
+
+            if (!filas.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted">Sin asistencias registradas en este mes.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filas.map(r => {
+                const color = r.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
+                return `<tr>
+                    <td class="fw-semibold">${escaparHTML(r.Fecha)}</td>
+                    <td>${escaparHTML(r.Tienda)}</td>
+                    <td>${escaparHTML(r.HoraEntrada || '-')}</td>
+                    <td style="color:${color};font-weight:600;">${escaparHTML(r.EstadoEntrada || '-')}</td>
+                    <td>${escaparHTML(r.HoraSalida || '-')}</td>
+                    <td>${escaparHTML(r.EstadoSalida || 'En turno')}</td>
+                </tr>`;
+            }).join('');
+
+            caja.scrollIntoView({ behavior: 'smooth' });
         }
     </script>
 </body>

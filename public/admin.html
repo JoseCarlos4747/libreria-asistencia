@@ -10,31 +10,33 @@
 <body>
     <div class="app-layout">
         <aside class="sidebar">
-            <div class="sidebar-brand">LIBRERÍA UNI</div>
-            <ul class="sidebar-menu">
-                <li><button type="button" class="sidebar-link btn-link border-0 w-100 text-start active" onclick="cambiarVista('resumen', this)">Resumen</button></li>
-                <li><button type="button" class="sidebar-link btn-link border-0 w-100 text-start" onclick="cambiarVista('asistencias', this)">Asistencias</button></li>
-                <li><button type="button" class="sidebar-link btn-link border-0 w-100 text-start" onclick="cambiarVista('personal', this)">Personal</button></li>
-                <li><button type="button" class="sidebar-link btn-link border-0 w-100 text-start" onclick="cambiarVista('sucursales', this)">Sucursales</button></li>
-                <li><button type="button" class="sidebar-link btn-link border-0 w-100 text-start" onclick="cambiarVista('perfil', this)">Mi perfil</button></li>
-            </ul>
-            <div class="mt-auto pt-4 px-2">
-                <button type="button" onclick="logout()" class="btn btn-outline-light btn-sm w-100">Cerrar Sesión</button>
+            <div class="sidebar-header">
+                <div class="sidebar-brand">LIBRERÍA UNI</div>
+                <button type="button" onclick="logout()" class="btn-logout-top">Cerrar Sesión</button>
             </div>
+            <ul class="sidebar-menu">
+                <li><button type="button" class="sidebar-link active" onclick="cambiarVista('resumen', this)">Resumen</button></li>
+                <li><button type="button" class="sidebar-link" onclick="cambiarVista('asistencias', this)">Asistencias</button></li>
+                <li><button type="button" class="sidebar-link" onclick="cambiarVista('personal', this)">Personal</button></li>
+                <li><button type="button" class="sidebar-link" onclick="cambiarVista('sucursales', this)">Sucursales</button></li>
+                <li><button type="button" class="sidebar-link" onclick="cambiarVista('perfil', this)">Mi perfil</button></li>
+            </ul>
         </aside>
 
         <main class="main-content">
-            <div id="vista-principal">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-                    <h1 class="page-title" id="tituloVista">Panel de administración</h1>
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <input type="date" id="filtroFecha" aria-label="Filtrar por fecha" class="form-control form-control-sm" style="width: auto;" onchange="cargarAsistencias()">
-                        <button type="button" onclick="cargarAsistencias()" class="btn btn-sm btn-navy">Actualizar</button>
-                        <button type="button" onclick="exportarCSV()" class="btn btn-sm btn-gold">Exportar CSV</button>
-                    </div>
+            <!-- BARRA SUPERIOR DE FILTRO (VISIBLE EN RESUMEN/ASISTENCIAS/PERSONAL/SUCURSALES) -->
+            <div id="barra-filtros" class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <h1 class="page-title" id="tituloVista">Panel de administración</h1>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <input type="date" id="filtroFecha" aria-label="Filtrar por fecha" class="form-control form-control-sm" style="width: auto;" onchange="cargarAsistencias()">
+                    <button type="button" onclick="cargarAsistencias()" class="btn btn-sm btn-navy">Actualizar</button>
+                    <button type="button" onclick="exportarCSV()" class="btn btn-sm btn-gold">Exportar CSV</button>
                 </div>
+            </div>
 
-                <div class="kpi-grid" id="contenedorKPI">
+            <!-- VISTA 1: RESUMEN (KPI + TABLA COMPACTA) -->
+            <div id="vista-resumen">
+                <div class="kpi-grid">
                     <div class="kpi-card">
                         <div class="kpi-value" id="kpiLocales">-</div>
                         <div class="kpi-label">Locales</div>
@@ -51,10 +53,9 @@
 
                 <div class="panel-box">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h2 class="panel-box-title mb-0" id="tituloTabla">Registros recientes</h2>
+                        <h2 class="panel-box-title mb-0">Registros recientes</h2>
                         <small class="text-muted" id="subtituloAdmin">Supervisión en tiempo real</small>
                     </div>
-
                     <div class="table-responsive">
                         <table class="table-custom">
                             <thead>
@@ -63,18 +64,49 @@
                                     <th scope="col">Sucursal</th>
                                     <th scope="col">Hora</th>
                                     <th scope="col">Estado</th>
-                                    <th scope="col">Salida</th>
-                                    <th scope="col">Estado Salida</th>
                                 </tr>
                             </thead>
-                            <tbody id="tablaAsistencias">
-                                <tr><td colspan="6" class="text-center py-4 text-muted">Cargando registros...</td></tr>
+                            <tbody id="tablaResumen">
+                                <tr><td colspan="4" class="text-center py-4 text-muted">Cargando registros...</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
+            <!-- VISTA 2: ASISTENCIAS (TABLA DETALLADA COMPLETA) -->
+            <div id="vista-asistencias" style="display: none;">
+                <div class="panel-box">
+                    <h2 class="panel-box-title">Historial detallado de jornada</h2>
+                    <div class="table-responsive">
+                        <table class="table-custom">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Empleado</th>
+                                    <th scope="col">Sucursal</th>
+                                    <th scope="col">Hora Entrada</th>
+                                    <th scope="col">Estado Entrada</th>
+                                    <th scope="col">Hora Salida</th>
+                                    <th scope="col">Estado Salida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAsistencias"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA 3: PERSONAL (TARJETAS POR COLABORADOR) -->
+            <div id="vista-personal" style="display: none;">
+                <div class="entity-grid" id="gridPersonal"></div>
+            </div>
+
+            <!-- VISTA 4: SUCURSALES (RESUMEN POR TIENDA DE CALLE PAUCARPATA) -->
+            <div id="vista-sucursales" style="display: none;">
+                <div class="entity-grid" id="gridSucursales"></div>
+            </div>
+
+            <!-- VISTA 5: MI PERFIL -->
             <div id="vista-perfil" style="display: none;">
                 <h1 class="page-title mb-4">Mi perfil</h1>
                 <div class="panel-box" style="max-width: 500px;">
@@ -106,37 +138,48 @@
             el.classList.add('active');
 
             const esPerfil = vista === 'perfil';
-            document.getElementById('vista-principal').style.display = esPerfil ? 'none' : 'block';
-            document.getElementById('vista-perfil').style.display = esPerfil ? 'block' : 'none';
-            if (esPerfil) return;
+            document.getElementById('barra-filtros').style.display = esPerfil ? 'none' : 'flex';
+
+            ['resumen', 'asistencias', 'personal', 'sucursales', 'perfil'].forEach(v => {
+                document.getElementById(`vista-${v}`).style.display = (v === vista) ? 'block' : 'none';
+            });
 
             const titulos = {
-                resumen: ['Panel de administración', 'Registros recientes', 'grid'],
-                asistencias: ['Control de asistencias', 'Historial completo del día', 'none'],
-                personal: ['Personal activo', 'Empleados registrados hoy', 'none'],
-                sucursales: ['Sucursales', 'Actividad por local', 'none']
+                resumen: 'Panel de administración',
+                asistencias: 'Control de asistencias',
+                personal: 'Personal en turno',
+                sucursales: 'Sucursales - Calle Paucarpata'
             };
-            const [tVista, tTabla, kpiDisplay] = titulos[vista];
-            document.getElementById('tituloVista').innerText = tVista;
-            document.getElementById('tituloTabla').innerText = tTabla;
-            document.getElementById('contenedorKPI').style.display = kpiDisplay;
-            renderizarTabla(registrosActuales);
+            if (!esPerfil) document.getElementById('tituloVista').innerText = titulos[vista];
         }
 
-        function actualizarKPIs(registros) {
+        function renderizarVistas(registros) {
+            // 1. KPIs
             document.getElementById('kpiLocales').innerText = new Set(registros.map(r => r.Sucursal).filter(Boolean)).size;
             document.getElementById('kpiEmpleados').innerText = new Set(registros.map(r => r.NombreCompleto).filter(Boolean)).size;
             document.getElementById('kpiRegistros').innerText = registros.length;
-        }
 
-        function renderizarTabla(registros) {
-            const tbody = document.getElementById('tablaAsistencias');
             if (!registros.length) {
-                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No hay registros para la fecha seleccionada.</td></tr>';
+                document.getElementById('tablaResumen').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Sin registros para esta fecha.</td></tr>';
+                document.getElementById('tablaAsistencias').innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Sin registros para esta fecha.</td></tr>';
+                document.getElementById('gridPersonal').innerHTML = '<p class="text-muted">No hay personal registrado en esta fecha.</p>';
+                document.getElementById('gridSucursales').innerHTML = '<p class="text-muted">Sin actividad en sucursales.</p>';
                 return;
             }
 
-            tbody.innerHTML = registros.map(reg => {
+            // 2. Tabla Resumen (4 columnas limpias como el mockup)
+            document.getElementById('tablaResumen').innerHTML = registros.map(reg => {
+                const color = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
+                return `<tr>
+                    <td class="fw-semibold">${escaparHTML(reg.NombreCompleto)}</td>
+                    <td>${escaparHTML(reg.Sucursal)}</td>
+                    <td>${escaparHTML(reg.HoraEntrada || '-')}</td>
+                    <td><span style="color:${color};font-weight:600;">${escaparHTML(reg.EstadoEntrada || '-')}</span></td>
+                </tr>`;
+            }).join('');
+
+            // 3. Tabla Asistencias (6 columnas completas)
+            document.getElementById('tablaAsistencias').innerHTML = registros.map(reg => {
                 const color = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
                 let salidaHtml = '<span class="text-muted">En turno</span>';
                 if (reg.EstadoSalida) {
@@ -152,22 +195,49 @@
                     <td>${salidaHtml}</td>
                 </tr>`;
             }).join('');
+
+            // 4. Vista Personal (Tarjetas por empleado)
+            document.getElementById('gridPersonal').innerHTML = registros.map(reg => {
+                const color = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
+                return `<div class="entity-card">
+                    <div class="fw-bold fs-6 mb-1" style="color:#0A3665;">${escaparHTML(reg.NombreCompleto)}</div>
+                    <div class="small text-muted mb-2">${escaparHTML(reg.Sucursal)}</div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small">Ingreso: <strong>${escaparHTML(reg.HoraEntrada || '-')}</strong></span>
+                        <span class="small fw-bold" style="color:${color};">${escaparHTML(reg.EstadoEntrada || '-')}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // 5. Vista Sucursales (Agrupado por tienda)
+            const porTienda = {};
+            registros.forEach(r => {
+                const s = r.Sucursal || 'Sin sucursal';
+                if (!porTienda[s]) porTienda[s] = { total: 0, puntuales: 0, tardanzas: 0 };
+                porTienda[s].total++;
+                if (r.EstadoEntrada === 'Puntual') porTienda[s].puntuales++;
+                else porTienda[s].tardanzas++;
+            });
+
+            document.getElementById('gridSucursales').innerHTML = Object.entries(porTienda).map(([nombre, stats]) => `
+                <div class="entity-card">
+                    <div class="fw-bold mb-2" style="color:#0A3665;">${escaparHTML(nombre)}</div>
+                    <div class="d-flex justify-content-between small mb-1"><span>Total asistencias:</span><strong>${stats.total}</strong></div>
+                    <div class="d-flex justify-content-between small mb-1"><span style="color:#229954;">Puntuales:</span><strong>${stats.puntuales}</strong></div>
+                    <div class="d-flex justify-content-between small"><span style="color:#dc3545;">Tardanzas:</span><strong>${stats.tardanzas}</strong></div>
+                </div>`).join('');
         }
 
         async function cargarAsistencias() {
             const fecha = document.getElementById('filtroFecha').value;
-            const tbody = document.getElementById('tablaAsistencias');
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Consultando registros...</td></tr>';
-
             try {
                 const res = await fetch(fecha ? `/api/panel?fecha=${fecha}` : '/api/panel', { headers: getHeadersAuth() });
                 if (res.status === 401 || res.status === 403) return logout();
                 const data = await res.json();
                 registrosActuales = data.data || [];
-                actualizarKPIs(registrosActuales);
-                renderizarTabla(registrosActuales);
+                renderizarVistas(registrosActuales);
             } catch {
-                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Error de conexión con el servidor.</td></tr>';
+                document.getElementById('tablaResumen').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-danger">Error de conexión.</td></tr>';
             }
         }
 

@@ -320,7 +320,7 @@ app.post('/api/entrada', verificarToken, async (req, res) => {
 
         if (!modoDemo && sucursal.Latitud && sucursal.Longitud && lat && lon) {
             const distancia = calcularDistancia(lat, lon, parseFloat(sucursal.Latitud), parseFloat(sucursal.Longitud));
-            if (distancia > 70) {
+            if (distancia > 1500) {
                 return res.status(400).json({ ok: false, error: `EstÃ¡s fuera del rango de la tienda (${Math.round(distancia)} m).` });
             }
         }

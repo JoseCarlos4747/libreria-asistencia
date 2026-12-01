@@ -8,18 +8,19 @@
     <link rel="manifest" href="manifest.json">
     <style>
         body {
-            background-color: #0d3b66;
-            font-family: 'Segoe UI', sans-serif;
+            background-color: #0A3665;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            margin: 0;
         }
         .login-card {
             background-color: #ffffff;
             border-radius: 20px;
-            padding: 35px 30px;
+            padding: 36px 32px;
             width: 100%;
             max-width: 420px;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
@@ -27,56 +28,58 @@
         .logo-circle {
             width: 72px;
             height: 72px;
-            background-color: #0d3b66;
+            background-color: #0A3665;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto 15px;
-            box-shadow: 0 4px 12px rgba(13, 59, 102, 0.3);
+            box-shadow: 0 4px 12px rgba(10, 54, 101, 0.3);
         }
         .brand-title {
-            color: #0d3b66;
+            color: #0A3665;
             font-weight: 800;
             font-size: 1.75rem;
             margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .brand-subtitle {
-            color: #6c757d;
+            color: #64748B;
             font-size: 0.9rem;
             margin-bottom: 22px;
         }
         .nav-tabs {
-            border-bottom: 1px solid #dee2e6;
+            border-bottom: 1px solid #E2E8F0;
             justify-content: center;
             margin-bottom: 22px;
         }
         .nav-tabs .nav-link {
-            color: #6c757d;
+            color: #64748B;
             border: none;
             font-weight: 600;
             padding: 8px 20px;
             background: transparent;
         }
         .nav-tabs .nav-link.active {
-            color: #0d3b66;
-            border-bottom: 3px solid #0d3b66;
+            color: #0A3665;
+            border-bottom: 3px solid #0A3665;
         }
         .form-control, .form-select {
-            background-color: #eef3fc;
-            border: 1px solid #d6e0f0;
+            background-color: #F8FAFC;
+            border: 1px solid #CBD5E1;
             border-radius: 10px;
             padding: 11px 14px;
             font-size: 0.95rem;
-            color: #1e293b;
+            color: #1E293B;
         }
         .form-control:focus, .form-select:focus {
             background-color: #ffffff;
-            border-color: #0d3b66;
-            box-shadow: 0 0 0 0.2rem rgba(13, 59, 102, 0.15);
+            border-color: #0A3665;
+            box-shadow: 0 0 0 0.2rem rgba(10, 54, 101, 0.15);
         }
         .btn-primary-custom {
-            background-color: #0d3b66;
+            background-color: #0A3665;
             color: #ffffff;
             border: none;
             border-radius: 10px;
@@ -86,12 +89,12 @@
             transition: 0.25s;
         }
         .btn-primary-custom:hover {
-            background-color: #092a4a;
+            background-color: #07274a;
             color: #d4af37;
         }
         .field-hint {
             font-size: 0.76rem;
-            color: #6c757d;
+            color: #64748B;
             margin-top: 3px;
             display: block;
             text-align: left;
@@ -101,7 +104,7 @@
 <body>
     <div class="login-card text-center">
         <div class="logo-circle">
-            <svg width="32" height="32" fill="none" stroke="#ffffff" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg width="32" height="32" fill="none" stroke="#ffffff" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="4" y="4" width="13" height="13" rx="2"></rect>
                 <path d="M8 20h11a2 2 0 0 0 2-2V7"></path>
             </svg>
@@ -121,43 +124,41 @@
         <div id="alertaAuth" class="alert d-none text-start small fw-semibold py-2 px-3 mb-3" role="alert"></div>
 
         <div class="tab-content">
-            <!-- FORMULARIO INGRESAR -->
             <div class="tab-pane fade show active" id="login-pane" role="tabpanel">
                 <form id="formLogin" novalidate>
                     <div class="mb-3 text-start">
-                        <input type="email" id="login-correo" class="form-control" placeholder="Correo electrónico" maxlength="150" required>
+                        <input type="email" id="login-correo" aria-label="Correo electrónico" class="form-control" placeholder="Correo electrónico" maxlength="150" required>
                     </div>
                     <div class="mb-4 text-start">
-                        <input type="password" id="login-password" class="form-control" placeholder="Contraseña" maxlength="50" required>
+                        <input type="password" id="login-password" aria-label="Contraseña" class="form-control" placeholder="Contraseña" maxlength="50" required>
                     </div>
                     <button type="submit" id="btnLogin" class="btn-primary-custom">Iniciar Sesión</button>
                 </form>
             </div>
 
-            <!-- FORMULARIO CREAR CUENTA -->
             <div class="tab-pane fade" id="register-pane" role="tabpanel">
                 <form id="formRegistro" novalidate>
                     <div class="mb-2 text-start">
-                        <input type="text" id="reg-nombre" class="form-control" placeholder="Nombre completo" maxlength="100" oninput="soloLetras(this)" required>
+                        <input type="text" id="reg-nombre" aria-label="Nombre completo" class="form-control" placeholder="Nombre completo" maxlength="100" oninput="soloLetras(this)" required>
                         <span class="field-hint">Solo letras y espacios (3 a 100 caracteres)</span>
                     </div>
                     <div class="mb-2 text-start">
-                        <input type="text" id="reg-dni" class="form-control" placeholder="DNI (8 dígitos)" maxlength="8" inputmode="numeric" oninput="soloNumeros(this, 8)" required>
+                        <input type="text" id="reg-dni" aria-label="DNI" class="form-control" placeholder="DNI (8 dígitos)" maxlength="8" inputmode="numeric" oninput="soloNumeros(this, 8)" required>
                         <span class="field-hint">Exactamente 8 números sin letras</span>
                     </div>
                     <div class="mb-2 text-start">
-                        <input type="email" id="reg-correo" class="form-control" placeholder="Correo electrónico" maxlength="150" oninput="sinEspacios(this)" required>
+                        <input type="email" id="reg-correo" aria-label="Correo electrónico de registro" class="form-control" placeholder="Correo electrónico" maxlength="150" oninput="sinEspacios(this)" required>
                     </div>
                     <div class="mb-2 text-start">
-                        <input type="password" id="reg-password" class="form-control" placeholder="Contraseña (mín. 6 caracteres)" maxlength="50" oninput="sinEspacios(this)" required>
+                        <input type="password" id="reg-password" aria-label="Contraseña de registro" class="form-control" placeholder="Contraseña (mín. 6 caracteres)" maxlength="50" oninput="sinEspacios(this)" required>
                         <span class="field-hint">De 6 a 50 caracteres sin espacios</span>
                     </div>
                     <div class="mb-2 text-start">
-                        <input type="text" id="reg-telefono" class="form-control" placeholder="Celular (9 dígitos)" maxlength="9" inputmode="numeric" oninput="soloNumeros(this, 9)" required>
+                        <input type="text" id="reg-telefono" aria-label="Celular" class="form-control" placeholder="Celular (9 dígitos)" maxlength="9" inputmode="numeric" oninput="soloNumeros(this, 9)" required>
                         <span class="field-hint">9 dígitos numéricos empezando con 9</span>
                     </div>
                     <div class="mb-3 text-start">
-                        <select id="reg-sucursal" class="form-select">
+                        <select id="reg-sucursal" aria-label="Tienda asignada" class="form-select">
                             <option value="">Selecciona tu tienda asignada...</option>
                             <option value="1">Tienda 1 - Calle Paucarpata (Local 1)</option>
                             <option value="2">Tienda 2 - Calle Paucarpata (Local 2)</option>
@@ -193,29 +194,20 @@
         }
 
         function soloLetras(input) {
-            const valorOriginal = input.value;
-            const filtrado = valorOriginal.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '');
-            if (valorOriginal !== filtrado) {
+            const filtrado = input.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '');
+            if (input.value !== filtrado) {
                 input.value = filtrado;
-                mostrarAlerta('El nombre completo solo permite letras y espacios, no números ni símbolos.');
-            }
-            if (input.value.length > 100) {
-                input.value = input.value.slice(0, 100);
-                mostrarAlerta('El nombre no puede superar los 100 caracteres.');
+                mostrarAlerta('El nombre completo solo permite letras y espacios.');
             }
         }
 
         function soloNumeros(input, maxLen) {
-            const valorOriginal = input.value;
-            const filtrado = valorOriginal.replace(/\D/g, '');
-            if (valorOriginal !== filtrado) {
+            const filtrado = input.value.replace(/\D/g, '');
+            if (input.value !== filtrado) {
                 input.value = filtrado;
-                mostrarAlerta('Este campo solo acepta números, no se permiten letras ni símbolos.');
+                mostrarAlerta('Este campo solo acepta números.');
             }
-            if (input.value.length > maxLen) {
-                input.value = input.value.slice(0, maxLen);
-                mostrarAlerta(`Has alcanzado el límite máximo de ${maxLen} dígitos.`);
-            }
+            if (input.value.length > maxLen) input.value = input.value.slice(0, maxLen);
         }
 
         function sinEspacios(input) {
@@ -225,21 +217,19 @@
             }
         }
 
-        // INICIAR SESIÓN Y GUARDAR TOKEN JWT
         document.getElementById('formLogin').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
 
             const correo = document.getElementById('login-correo').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
-            const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-            if (!correo) return mostrarAlerta('Ingresa tu correo electrónico.');
-            if (correo.length > 150) return mostrarAlerta('El correo supera el límite de 150 caracteres.');
-            if (!regexCorreo.test(correo)) return mostrarAlerta('El formato del correo electrónico no es válido.');
-            if (!password) return mostrarAlerta('Ingresa tu contraseña.');
-            if (password.length < 6) return mostrarAlerta('La contraseña debe tener al menos 6 caracteres.');
-            if (password.length > 50) return mostrarAlerta('La contraseña no puede superar los 50 caracteres.');
+            if (!correo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+                return mostrarAlerta('Ingresa un correo electrónico válido.');
+            }
+            if (!password || password.length < 6) {
+                return mostrarAlerta('La contraseña debe tener al menos 6 caracteres.');
+            }
 
             const btn = document.getElementById('btnLogin');
             btn.disabled = true;
@@ -256,15 +246,11 @@
                 if (data.ok) {
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('usuario', JSON.stringify(data.usuario));
-                    if (data.usuario.Rol === 'Administradora') {
-                        window.location.href = 'admin.html';
-                    } else {
-                        window.location.href = 'empleado.html';
-                    }
+                    window.location.href = data.usuario.Rol === 'Administradora' ? 'admin.html' : 'empleado.html';
                 } else {
                     mostrarAlerta(data.error || 'Error al iniciar sesión.');
                 }
-            } catch (err) {
+            } catch {
                 mostrarAlerta('Error de conexión con el servidor. Intenta nuevamente.');
             } finally {
                 btn.disabled = false;
@@ -272,7 +258,6 @@
             }
         });
 
-        // CREAR CUENTA
         document.getElementById('formRegistro').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
@@ -284,24 +269,19 @@
             const telefono = document.getElementById('reg-telefono').value.trim();
             const sucursalID = document.getElementById('reg-sucursal').value;
 
-            const regexNombre = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/;
-            const regexDNI = /^\d{8}$/;
-            const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            const regexTelefono = /^9\d{8}$/;
-
-            if (!nombre || nombre.length < 3 || nombre.length > 100 || !regexNombre.test(nombre)) {
-                return mostrarAlerta('El nombre debe tener entre 3 y 100 caracteres y contener solo letras.');
+            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]{3,100}$/.test(nombre)) {
+                return mostrarAlerta('El nombre debe tener entre 3 y 100 letras.');
             }
-            if (!regexDNI.test(dni)) {
+            if (!/^\d{8}$/.test(dni)) {
                 return mostrarAlerta('El DNI debe contener exactamente 8 dígitos numéricos.');
             }
-            if (!correo || correo.length > 150 || !regexCorreo.test(correo)) {
-                return mostrarAlerta('Ingresa un correo electrónico válido (máx. 150 caracteres).');
+            if (!correo || correo.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+                return mostrarAlerta('Ingresa un correo electrónico válido.');
             }
-            if (!password || password.length < 6 || password.length > 50 || /\s/.test(password)) {
+            if (password.length < 6 || password.length > 50 || /\s/.test(password)) {
                 return mostrarAlerta('La contraseña debe tener entre 6 y 50 caracteres sin espacios.');
             }
-            if (!regexTelefono.test(telefono)) {
+            if (!/^9\d{8}$/.test(telefono)) {
                 return mostrarAlerta('El celular debe tener 9 dígitos numéricos y empezar con 9.');
             }
 
@@ -323,7 +303,7 @@
                 const data = await res.json();
 
                 if (data.ok) {
-                    mostrarAlerta(data.mensaje + ' Ya puedes iniciar sesión.', 'success');
+                    mostrarAlerta(`${data.mensaje} Ya puedes iniciar sesión.`, 'success');
                     document.getElementById('formRegistro').reset();
                     setTimeout(() => {
                         document.getElementById('login-tab').click();
@@ -332,7 +312,7 @@
                 } else {
                     mostrarAlerta(data.error || 'No se pudo completar el registro.');
                 }
-            } catch (err) {
+            } catch {
                 mostrarAlerta('Error de conexión con el servidor.');
             } finally {
                 btn.disabled = false;

@@ -6,6 +6,7 @@
     <title>Panel de Administración - Librería Uni</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
     <div class="app-layout">
@@ -95,7 +96,7 @@
                 </div>
             </div>
 
-            <!-- VISTA 3: PERSONAL -->
+            <!-- VISTA 3: PERSONAL (ROTACIÓN DE TIENDAS Y BAJAS) -->
             <div id="vista-personal" style="display: none;">
                 <div class="entity-grid" id="gridPersonal"></div>
             </div>
@@ -105,7 +106,7 @@
                 <div class="entity-grid" id="gridTiendas"></div>
             </div>
 
-            <!-- VISTA 5: MI PERFIL (MISMA ESTRUCTURA QUE EMPLEADO) -->
+            <!-- VISTA 5: MI PERFIL -->
             <div id="vista-perfil" style="display: none;">
                 <h1 class="page-title mb-4">Mi perfil y ajustes</h1>
                 <div class="panel-box" style="max-width: 540px;">
@@ -193,7 +194,7 @@
             const titulos = {
                 resumen: 'Panel de administración',
                 asistencias: 'Control de asistencias',
-                personal: 'Personal en turno',
+                personal: 'Gestión de personal',
                 tiendas: 'Tiendas - Calle Paucarpata'
             };
             if (!esPerfil) document.getElementById('tituloVista').innerText = titulos[vista];
@@ -206,7 +207,6 @@
             if (!registros.length) {
                 document.getElementById('tablaResumen').innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Sin registros para esta fecha.</td></tr>';
                 document.getElementById('tablaAsistencias').innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Sin registros para esta fecha.</td></tr>';
-                document.getElementById('gridPersonal').innerHTML = '<p class="text-muted">No hay personal con marcación registrada en esta fecha.</p>';
                 return;
             }
 
@@ -235,18 +235,6 @@
                     <td>${escaparHTML(reg.HoraSalida || '-')}</td>
                     <td>${salidaHtml}</td>
                 </tr>`;
-            }).join('');
-
-            document.getElementById('gridPersonal').innerHTML = registros.map(reg => {
-                const color = reg.EstadoEntrada === 'Puntual' ? '#229954' : '#dc3545';
-                return `<div class="entity-card">
-                    <div class="fw-bold fs-6 mb-1">${escaparHTML(reg.NombreCompleto)}</div>
-                    <div class="small mb-2" style="color: var(--text-muted);">${escaparHTML(reg.Sucursal)}</div>
-                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                        <span class="small">Ingreso: <strong>${escaparHTML(reg.HoraEntrada || '-')}</strong></span>
-                        <span class="small fw-bold" style="color:${color};">${escaparHTML(reg.EstadoEntrada || '-')}</span>
-                    </div>
-                </div>`;
             }).join('');
         }
 
@@ -285,7 +273,10 @@
                             ${badgeEstado}
                         </div>
                         <div class="small mb-2" style="color: var(--text-muted);">${escaparHTML(t.Direccion)}</div>
-                        <div class="small mb-2"><strong>Código QR:</strong> <code>${escaparHTML(t.CodigoQR || '-')}</code></div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="small"><strong>Código QR:</strong> <code>${escaparHTML(t.CodigoQR || '-')}</code></div>
+                            <button type="button" onclick="mostrarQR('${escaparHTML(t.Nombre)}', '${escaparHTML(t.CodigoQR)}')" class="btn btn-sm btn-navy py-0 px-2">Ver QR</button>
+                        </div>
                         <div class="small mb-3"><strong>Personal (${t.PersonalAsignado}):</strong> ${escaparHTML(t.Empleados || 'Sin asignar')}</div>
                         <div class="d-flex justify-content-between small pt-2 border-top">
                             <span style="color:#229954;">Puntuales: <strong>${t.Puntuales}</strong></span>
@@ -298,9 +289,78 @@
             }
         }
 
+        function mostrarQR(nombreTienda, codigoQR) {
+            const modalHtml = `
+                <div class="modal fade" id="modalQR" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                        <div class="modal-content text-center p-4" style="border-radius:16px;">
+                            <h6 class="fw-bold mb-1" style="color:#0A3665;">${escaparHTML(nombreTienda)}</h6>
+                            <small class="text-muted mb-3 d-block">${escaparHTML(codigoQR)}</small>
+                            <div id="contenedorQR" class="d-flex justify-content-center my-2"></div>
+                            <button type="button" onclick="window.print()" class="btn btn-sm btn-gold mt-3">Imprimir QR</button>
+                        </div>
+                    </div>
+                </div>`;
+            const prev = document.getElementById('modalQR');
+            if (prev) prev.remove();
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            new QRCode(document.getElementById('contenedorQR'), { text: codigoQR, width: 180, height: 180 });
+            new bootstrap.Modal(document.getElementById('modalQR')).show();
+        }
+
+        async function cargarEmpleadosGestion() {
+            const grid = document.getElementById('gridPersonal');
+            const res = await fetch('/api/empleados', { headers: getHeadersAuth() });
+            if (res.status === 401 || res.status === 403) return logout();
+            const data = await res.json();
+            const lista = data.data || [];
+
+            grid.innerHTML = lista.map(emp => `
+                <div class="entity-card">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <div class="fw-bold fs-6">${escaparHTML(emp.NombreCompleto)}</div>
+                        <button type="button" onclick="eliminarEmpleado(${emp.UsuarioID}, '${escaparHTML(emp.NombreCompleto)}')" class="btn btn-sm btn-outline-danger py-0 px-2" title="Dar de baja">✕</button>
+                    </div>
+                    <div class="small mb-2" style="color: var(--text-muted);">DNI: ${escaparHTML(emp.DNI)} | Cel: ${escaparHTML(emp.Telefono)}</div>
+                    <label class="small fw-semibold mb-1">Tienda asignada:</label>
+                    <select class="form-select form-select-sm" onchange="cambiarTiendaEmpleado(${emp.UsuarioID}, this.value)">
+                        ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${emp.SucursalID === n ? 'selected' : ''}>Tienda ${n} - Calle Paucarpata</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        async function cambiarTiendaEmpleado(uid, nuevaTienda) {
+            const res = await fetch(`/api/empleados/${uid}/tienda`, {
+                method: 'PUT',
+                headers: getHeadersAuth(),
+                body: JSON.stringify({ sucursalID: nuevaTienda })
+            });
+            const data = await res.json();
+            if (data.ok) {
+                mostrarToast('Tienda actualizada');
+                cargarTiendas();
+            } else {
+                mostrarToast(data.error || 'Error al rotar tienda', true);
+            }
+        }
+
+        async function eliminarEmpleado(uid, nombre) {
+            if (!confirm(`¿Seguro que deseas eliminar a ${nombre} del sistema?`)) return;
+            const res = await fetch(`/api/empleados/${uid}`, { method: 'DELETE', headers: getHeadersAuth() });
+            const data = await res.json();
+            if (data.ok) {
+                mostrarToast('Usuario eliminado');
+                recargarTodo();
+            } else {
+                mostrarToast(data.error || 'Error al eliminar', true);
+            }
+        }
+
         function recargarTodo() {
             cargarAsistencias();
             cargarTiendas();
+            cargarEmpleadosGestion();
         }
 
         function subirFoto(event) {

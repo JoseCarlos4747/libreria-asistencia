@@ -135,6 +135,11 @@
                     </div>
                     <button type="submit" id="btnLogin" class="btn-primary-custom">Iniciar Sesión</button>
                 </form>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-link btn-sm text-decoration-none fw-semibold" style="color: #0A3665;" data-bs-toggle="modal" data-bs-target="#modalRecuperar">
+                        ¿Has olvidado tu contraseña?
+                    </button>
+                </div>
             </div>
 
             <!-- FORMULARIO CREAR CUENTA -->
@@ -176,6 +181,29 @@
         </div>
     </div>
 
+    <!-- MODAL RECUPERAR CONTRASEÑA -->
+    <div class="modal fade" id="modalRecuperar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 16px;">
+                <div class="modal-header" style="background-color: #0A3665; color: #fff; border-radius: 16px 16px 0 0;">
+                    <h5 class="modal-title fw-bold">Restablecer Contraseña</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="small text-muted mb-3">Confirma tus datos registrados para establecer una nueva contraseña:</p>
+                    <div id="alertaRecuperar" class="alert d-none small fw-semibold py-2 px-3"></div>
+                    <form id="formRecuperar" novalidate>
+                        <input type="email" id="rec-correo" aria-label="Correo registrado" class="form-control mb-2" placeholder="Tu correo registrado" required>
+                        <input type="text" id="rec-dni" aria-label="DNI registrado" class="form-control mb-2" placeholder="Tu DNI (8 dígitos)" maxlength="8" inputmode="numeric" oninput="soloNumeros(this, 8)" required>
+                        <input type="text" id="rec-telefono" aria-label="Celular registrado" class="form-control mb-2" placeholder="Tu celular registrado (9 dígitos)" maxlength="9" inputmode="numeric" oninput="soloNumeros(this, 9)" required>
+                        <input type="password" id="rec-password" aria-label="Nueva contraseña" class="form-control mb-3" placeholder="Nueva contraseña (mín. 6 caracteres)" maxlength="50" oninput="sinEspacios(this)" required>
+                        <button type="submit" id="btnRecuperar" class="btn-primary-custom">Cambiar Contraseña</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="app.js"></script>
     <script>
@@ -183,7 +211,6 @@
             navigator.serviceWorker.register('sw.js').catch(() => {});
         }
 
-        // Autoredirección si ya existe sesión activa con token JWT
         const tokenActivo = localStorage.getItem('token');
         const userActivo = JSON.parse(localStorage.getItem('usuario') || 'null');
         if (tokenActivo && userActivo) {
@@ -227,7 +254,6 @@
             }
         }
 
-        // INICIAR SESIÓN Y GUARDAR TOKEN JWT
         document.getElementById('formLogin').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
@@ -269,7 +295,6 @@
             }
         });
 
-        // CREAR CUENTA
         document.getElementById('formRegistro').addEventListener('submit', async (e) => {
             e.preventDefault();
             limpiarAlerta();
@@ -330,6 +355,46 @@
             } finally {
                 btn.disabled = false;
                 btn.innerText = 'Crear Cuenta';
+            }
+        });
+
+        document.getElementById('formRecuperar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertaRec = document.getElementById('alertaRecuperar');
+            const correo = document.getElementById('rec-correo').value.trim().toLowerCase();
+            const dni = document.getElementById('rec-dni').value.trim();
+            const telefono = document.getElementById('rec-telefono').value.trim();
+            const passwordNueva = document.getElementById('rec-password').value;
+
+            const btn = document.getElementById('btnRecuperar');
+            btn.disabled = true;
+            btn.innerText = 'Verificando datos...';
+
+            try {
+                const res = await fetch('/api/recuperar-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ correo, dni, telefono, passwordNueva })
+                });
+                const data = await res.json();
+                alertaRec.className = `alert alert-${data.ok ? 'success' : 'danger'} small fw-semibold py-2 px-3`;
+                alertaRec.innerText = data.ok ? data.mensaje : (data.error || 'Error al restablecer.');
+                alertaRec.classList.remove('d-none');
+
+                if (data.ok) {
+                    document.getElementById('formRecuperar').reset();
+                    setTimeout(() => {
+                        bootstrap.Modal.getInstance(document.getElementById('modalRecuperar')).hide();
+                        document.getElementById('login-correo').value = correo;
+                    }, 1800);
+                }
+            } catch {
+                alertaRec.className = 'alert alert-danger small fw-semibold py-2 px-3';
+                alertaRec.innerText = 'Error de conexión con el servidor.';
+                alertaRec.classList.remove('d-none');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Cambiar Contraseña';
             }
         });
     </script>

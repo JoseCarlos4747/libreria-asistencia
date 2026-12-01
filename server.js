@@ -132,7 +132,12 @@ app.post('/api/login', async (req, res) => {
         const pool = await sql.connect(config);
         const result = await pool.request()
             .input('correo', sql.NVarChar(150), correoLimpio)
-            .query('SELECT * FROM Usuarios WHERE CorreoGoogle = @correo');
+            .query(`
+                SELECT UsuarioID, NombreCompleto, DNI, CorreoGoogle, Password, Telefono, 
+                       Rol, SucursalID, FotoPerfil, IntentosFallidos, BloqueadoHasta 
+                FROM Usuarios 
+                WHERE CorreoGoogle = @correo
+            `);
         
         if (result.recordset.length === 0) {
             return res.status(401).json({ ok: false, error: 'Correo o contraseña incorrectos.' });
@@ -471,4 +476,9 @@ app.get('/api/ranking', verificarToken, async (req, res) => {
 });
 
 const port = process.env.PORT || 3000;
-app.listen(port, '0.0.0.0', () => console.log(`Servidor en puerto ${port}`));
+
+if (require.main === module) {
+  app.listen(port, '0.0.0.0', () => console.log(`Servidor en puerto ${port}`));
+}
+
+module.exports = app;

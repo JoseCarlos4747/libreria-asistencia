@@ -38,6 +38,16 @@ function validarNombreReal(nombre) {
     return null;
 }
 
+function validarCorreoPermitido(correo) {
+    const limpio = String(correo || '').trim().toLowerCase();
+    const dominiosValidos = ['gmail.com', 'continental.edu.pe', 'hotmail.com', 'outlook.com', 'libreriauni.com'];
+    const partes = limpio.split('@');
+    if (partes.length !== 2 || !partes[0] || !/^[a-z0-9._-]+$/.test(partes[0]) || !dominiosValidos.includes(partes[1])) {
+        return 'Usa un correo válido (@gmail.com, @continental.edu.pe, @hotmail.com, @outlook.com o @libreriauni.com).';
+    }
+    return null;
+}
+
 function aplicarTemaInstantaneo(esOscuro) {
     if (esOscuro) {
         document.documentElement.setAttribute('data-theme', 'dark');
